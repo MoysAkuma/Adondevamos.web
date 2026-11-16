@@ -12,9 +12,6 @@ export default function ProfileDetails({ user, createdTrips = [],
         <Box sx={{ mt: 4 }}>
             <Typography variant="h4" gutterBottom align="center" ><strong> { user.tag } </strong> </Typography>
             
-            <Typography align="left"><strong>Email:</strong></Typography>
-            <Typography align="right" sx={{ wordWrap: 'break-word' }}>{user.email}</Typography>
-            
             <Typography align="left"><strong>Name:</strong></Typography>
             <Typography align="right">{user.name} {user.lastname}</Typography>
             

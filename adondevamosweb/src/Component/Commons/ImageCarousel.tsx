@@ -61,7 +61,9 @@ const getPlaceNameFromImage = (
 
 const formatCapturedDate = (value?: string) => {
     if (!value) return '';
-    const parsedDate = new Date(value);
+    // Date-only strings parse as UTC midnight, which shows the previous day in western timezones.
+    const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
+    const parsedDate = new Date(isDateOnly ? `${value}T00:00:00` : value);
     if (Number.isNaN(parsedDate.getTime())) return value;
     return parsedDate.toLocaleDateString(undefined, {
         month: 'short',

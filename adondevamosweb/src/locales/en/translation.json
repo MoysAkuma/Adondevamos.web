@@ -157,7 +157,10 @@
     "tripNamePlaceholder": "Name of this trip",
     "goalDescription": "A simple description of the goal of this trip",
     "initialDate": "Initial Date",
-    "finalDate": "Final Date"
+    "finalDate": "Final Date",
+    "tripName": "Trip Name",
+    "myTrips": "My Trips",
+    "memberTrips": "Trips I'm In"
   },
   "places": {
     "createNew": "Create a New Place",
@@ -205,6 +208,7 @@
     "discover": "Discover {{type}}",
     "tripFilters": "Trip Filters",
     "placeFilters": "Place Filters",
+    "placeName": "Place Name",
     "noTripsFound": "No trips found",
     "tripSearchError": "Error searching trips",
     "noPlacesFound": "No places found",

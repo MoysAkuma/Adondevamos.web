@@ -1,13 +1,37 @@
 import React, { useState, useCallback } from "react";
 import { Box, Typography, CircularProgress, Alert } from '@mui/material';
 import TripFilters from "./TripFilters";
-import TripsResultSearch from "./TripsResultSearch";
+import TripCard from "./TripCard";
 import Pagination from "../Commons/Pagination";
 import { useTripQueryApi } from '../../hooks/Trips/useTripQueryApi';
 
+const DEFAULT_PAGE_SIZE = 10;
+const PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
+
+// Maps a search result to the shape TripCard expects.
+// Search results don't include itinerary/gallery/votes, so those are left empty.
+const toTripCardInfo = (trip) => ({
+    id: trip.id,
+    name: trip.name,
+    description: trip.description || "",
+    initialdate: trip.initialdate,
+    finaldate: trip.finaldate || trip.initialdate,
+    owner: {
+        id: trip.owner?.id ?? trip.ownerid,
+        name: trip.owner?.name || "",
+        lastname: trip.owner?.lastname || "",
+        tag: trip.owner?.tag || "",
+        pictureurl: trip.owner?.pictureurl || ""
+    },
+    statics: { Votes: { Total: 0 } },
+    itinerary: [],
+    members: [],
+    userVoted: false,
+    gallery: []
+});
+
 export default function SearchTrips() {
     const { searchTrips } = useTripQueryApi();
-    const [limit, setLimit] = useState(10);
     const [trips, setTrips] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -16,18 +40,18 @@ export default function SearchTrips() {
     // Pagination state from API
     const [paginationData, setPaginationData] = useState({
         page: 1,
-        limit: limit,
+        limit: DEFAULT_PAGE_SIZE,
         totalCount: 0,
         totalPages: 1,
         hasNextPage: false,
         hasPreviousPage: false
     });
 
-    const handleSearch = useCallback(async (filters, page = 1) => {
+    const handleSearch = useCallback(async (filters, page = 1, pageLimit = DEFAULT_PAGE_SIZE) => {
         setLoading(true);
         setError(null);
         try {
-            const response = await searchTrips(filters, page, limit);
+            const response = await searchTrips(filters, page, pageLimit);
             if (response.data?.info) {
                 setTrips(response.data.info);
                 setCurrentFilters(filters);
@@ -39,7 +63,7 @@ export default function SearchTrips() {
                     // Fallback if no pagination data
                     setPaginationData({
                         page,
-                        limit,
+                        limit: pageLimit,
                         totalCount: response.data.info.length,
                         totalPages: 1,
                         hasNextPage: false,
@@ -50,7 +74,7 @@ export default function SearchTrips() {
                 setTrips([]);
                 setPaginationData({
                     page: 1,
-                    limit: 10,
+                    limit: pageLimit,
                     totalCount: 0,
                     totalPages: 1,
                     hasNextPage: false,
@@ -131,13 +155,24 @@ export default function SearchTrips() {
             
             {!loading && !error && trips.length > 0 && (
                 <>
-                    <TripsResultSearch results={trips} />
+                    <Box
+                        sx={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                            gap: 2,
+                            mt: 2
+                        }}
+                    >
+                        {trips.map((trip) => (
+                            <TripCard key={trip.id} tripinfo={toTripCardInfo(trip)} />
+                        ))}
+                    </Box>
                     
                     <Pagination
                         currentPage={paginationData.page}
                         totalPages={paginationData.totalPages}
                         itemsPerPage={paginationData.limit}
-                        pageSizeOptions={[5, 10, 20, 50]}
+                        pageSizeOptions={PAGE_SIZE_OPTIONS}
                         totalItems={paginationData.totalCount}
                         startItem={startItem}
                         endItem={endItem}

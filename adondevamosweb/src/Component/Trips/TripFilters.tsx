@@ -1,9 +1,11 @@
 import React, { useMemo } from "react";
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import GenericFilter from '../Commons/GenericFilter';
 import useCatalogues from '../../hooks/useCatalogues';
 
 export default function TripFilters({ searchMethod }) {
+    const { t } = useTranslation();
     const { isLogged, loading } = useAuth();
     const { countries, states, cities } = useCatalogues();
 
@@ -11,22 +13,22 @@ export default function TripFilters({ searchMethod }) {
     const filterConfig = useMemo(() => [
         { 
             field: 'name', 
-            label: 'Trip Name', 
+            label: t('trips.tripName'), 
             type: 'text' 
         },
         { 
             field: 'initialdate', 
-            label: 'Initial Date', 
+            label: t('trips.initialDate'), 
             type: 'date' 
         },
         { 
             field: 'finaldate', 
-            label: 'Final Date', 
+            label: t('trips.finalDate'), 
             type: 'date' 
         },
         { 
             field: 'countryid', 
-            label: 'Country', 
+            label: t('common.country'), 
             type: 'select', 
             options: countries,
             cascade: {
@@ -39,7 +41,7 @@ export default function TripFilters({ searchMethod }) {
         },
         { 
             field: 'stateid', 
-            label: 'State', 
+            label: t('common.state'), 
             type: 'select', 
             options: states,
             cascade: {
@@ -51,29 +53,29 @@ export default function TripFilters({ searchMethod }) {
         },
         { 
             field: 'cityid', 
-            label: 'City', 
+            label: t('common.city'), 
             type: 'select', 
             options: cities 
         },
         { 
             field: 'mytrips', 
-            label: 'My Trips', 
+            label: t('trips.myTrips'), 
             type: 'checkbox',
             requireAuth: true
         },
         { 
             field: 'membertrips', 
-            label: 'Trips I\'m In', 
+            label: t('trips.memberTrips'), 
             type: 'checkbox',
             requireAuth: true
         }
-    ], [countries, states, cities]);
+    ], [countries, states, cities, t]);
 
     return (
         <GenericFilter
             onSearch={searchMethod}
             filterConfig={filterConfig}
-            title="Trip Filters"
+            title={t('search.tripFilters')}
             defaultExpanded={false}
             showAuthFilters={isLogged && !loading}
         />

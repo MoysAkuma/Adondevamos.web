@@ -157,7 +157,10 @@
     "tripNamePlaceholder": "Nombre de este viaje",
     "goalDescription": "Una breve descripción del objetivo de este viaje",
     "initialDate": "Fecha de inicio",
-    "finalDate": "Fecha de fin"
+    "finalDate": "Fecha de fin",
+    "tripName": "Nombre del viaje",
+    "myTrips": "Mis viajes",
+    "memberTrips": "Viajes en los que estoy"
   },
   "places": {
     "createNew": "Crear un lugar",
@@ -205,6 +208,7 @@
     "discover": "Descubre {{type}}",
     "tripFilters": "Filtros de viajes",
     "placeFilters": "Filtros de lugares",
+    "placeName": "Nombre del lugar",
     "noTripsFound": "No se encontraron viajes",
     "tripSearchError": "Error al buscar viajes",
     "noPlacesFound": "No se encontraron lugares",

@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { useTranslation } from 'react-i18next';
 import GenericFilter from "../Commons/GenericFilter";
 
 function PlaceFilter({
@@ -8,16 +9,18 @@ function PlaceFilter({
     cities = [],
     facilitiesOptions = []
 }){
+    const { t } = useTranslation();
+
     // Configure filters for places
     const filterConfig = useMemo(() => [
         { 
             field: 'name', 
-            label: 'Place Name', 
+            label: t('search.placeName'), 
             type: 'text' 
         },
         { 
             field: 'countryid', 
-            label: 'Country', 
+            label: t('common.country'), 
             type: 'select', 
             options: countries,
             cascade: {
@@ -30,7 +33,7 @@ function PlaceFilter({
         },
         { 
             field: 'stateid', 
-            label: 'State', 
+            label: t('common.state'), 
             type: 'select', 
             options: states,
             cascade: {
@@ -42,23 +45,23 @@ function PlaceFilter({
         },
         { 
             field: 'cityid', 
-            label: 'City', 
+            label: t('common.city'), 
             type: 'select', 
             options: cities 
         },
         { 
             field: 'facilities', 
-            label: 'Facilities', 
+            label: t('places.facilities'), 
             type: 'checkbox', 
             options: facilitiesOptions 
         }
-    ], [countries, states, cities, facilitiesOptions]);
+    ], [countries, states, cities, facilitiesOptions, t]);
 
     return (
         <GenericFilter
             onSearch={searchMethod}
             filterConfig={filterConfig}
-            title="Place Filters"
+            title={t('search.placeFilters')}
             defaultExpanded={false}
         />
     );

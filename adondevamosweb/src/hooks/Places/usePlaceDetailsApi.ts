@@ -55,6 +55,16 @@ export const usePlaceDetailsApi = () => {
     [buildAuthHeaders, ensureToken, placesUrl]
   );
 
+  const saveGalleryMetadata = useCallback(
+    async (placeId, payload) => {
+      ensureToken();
+      return axios.put(`${placesUrl}/${placeId}/Images`, payload, {
+        headers: buildAuthHeaders({ 'Content-Type': 'application/json' })
+      });
+    },
+    [buildAuthHeaders, ensureToken, placesUrl]
+  );
+
   const removeGalleryImage = useCallback(
     async (placeId, imageId) => {
       ensureToken();
@@ -80,6 +90,7 @@ export const usePlaceDetailsApi = () => {
     saveFacilities,
     saveGalleryImages,
     saveGalleryPhotos,
+    saveGalleryMetadata,
     removeGalleryImage,
     setCoverImage
   };

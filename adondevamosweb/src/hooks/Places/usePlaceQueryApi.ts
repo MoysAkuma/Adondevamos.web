@@ -21,13 +21,13 @@ export const usePlaceQueryApi = () => {
   );
 
   const searchPlaces = useCallback(
-    async (filters = {}) => {
+    async (filters = {}, page = 1, limit = 10) => {
       const normalizedFilters = Object.fromEntries(
         Object.entries(filters || {}).filter(([, value]) => value !== '' && value !== null && value !== undefined)
       );
 
       return axios.post(
-        `${placesUrl}/Search`,
+        `${placesUrl}/Search?page=${page}&limit=${limit}`,
         { filters: normalizedFilters },
         {
           headers: buildAuthHeaders({ 'Content-Type': 'application/json' })

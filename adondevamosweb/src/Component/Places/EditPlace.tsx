@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+/** @jsxRuntime classic */
+import React, { useState, useEffect } from 'react';
 import 
     {
         TextField, 
@@ -26,6 +27,7 @@ import GalleryListManager from '../Commons/GalleryListManager';
 import useGalleryUpload from '../../hooks/useGalleryUpload';
 import usePlaceMutationApi from '../../hooks/Places/usePlaceMutationApi';
 import usePlaceDetailsApi from '../../hooks/Places/usePlaceDetailsApi';
+import { buildGalleryMetadataSnapshot, normalizeGalleryMetadataForUpdate } from '../Trips/tripGallery.utils';
 
 function EditPlace({
     catCountries,
@@ -36,7 +38,7 @@ function EditPlace({
   const { loading } = useAuth();
   const { uploadImages, isUploading } = useGalleryUpload();
   const { updatePlace } = usePlaceMutationApi();
-  const { getPlace, saveFacilities, saveGalleryImages, removeGalleryImage, setCoverImage } = usePlaceDetailsApi();
+  const { getPlace, saveFacilities, saveGalleryImages, saveGalleryMetadata, removeGalleryImage, setCoverImage } = usePlaceDetailsApi();
   const navigate = useNavigate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -83,6 +85,8 @@ function EditPlace({
 
   // Copy of original place info for comparison
   const [originalPlace, setOriginalPlace] = useState(null);
+  // Gallery metadata snapshot taken on load, used to detect edited photo details
+  const [initialGallerySnapshot, setInitialGallerySnapshot] = useState('');
 
   // UI state
   const [isLoadingPlace, setIsLoadingPlace] = useState(true);
@@ -159,12 +163,22 @@ function EditPlace({
         await saveSelectedFacilities();
       }
 
+      const galleryItems = originalPlace?.gallery || [];
+      if (galleryItems.length > 0 && buildGalleryMetadataSnapshot(galleryItems) !== initialGallerySnapshot) {
+        await saveGalleryMetadata(id, {
+          images: normalizeGalleryMetadataForUpdate(galleryItems)
+        });
+        setInitialGallerySnapshot(buildGalleryMetadataSnapshot(galleryItems));
+        setMessageSnack("Photo details were updated.");
+      }
+
       if (addedImages.length > 0) {
         await uploadImages({
           images: addedImages,
+          context: {},
           coverImageIndex: coverImageIndex,
-          uploadRequest: (payload) => saveGalleryImages(id, payload),
-          buildPayload: (normalizedImages, uploadContext, coverIdx) => ({
+          uploadRequest: (payload: any) => saveGalleryImages(id, payload),
+          buildPayload: (normalizedImages: { data: any; mimetype: any; extension: any }[], _uploadContext: any, coverIdx: number | null) => ({
             images: normalizedImages.map((image, index) => ({
               data: image.data,
               mimetype: image.mimetype,
@@ -202,8 +216,8 @@ function EditPlace({
         setFilteredCities([]);
         setFormEditPlace(prev => ({
           ...prev,
-          stateid: 0,
-          cityid: 0
+          stateid: '',
+          cityid: ''
         }));
         break;
       case "stateid":
@@ -215,7 +229,7 @@ function EditPlace({
 
         setFormEditPlace(prev => ({
           ...prev,
-          cityid: 0
+          cityid: ''
         }));
         break;
     }
@@ -289,6 +303,7 @@ function EditPlace({
         });
         
         setOriginalPlace(placeData);
+        setInitialGallerySnapshot(buildGalleryMetadataSnapshot(placeData.gallery || []));
         
         // Load facilities
         if (placeData.facilities) {
@@ -410,7 +425,6 @@ function EditPlace({
           multiline
           minRows={3}
           placeholder="About this place"
-          align="left"
           onChange={handleChange}
           value={formEditPlace.description}
         />
@@ -437,7 +451,7 @@ function EditPlace({
         />
 
         {
-          formEditPlace.countryid != 0? (  
+          formEditPlace.countryid != "0"? (  
             <StateSelect 
               val={formEditPlace.stateid}
               onChangecall={handleSelect}
@@ -447,7 +461,7 @@ function EditPlace({
         }
 
         {
-          formEditPlace.stateid != 0 ? (
+          formEditPlace.stateid != "0" ? (
             <CitiesSelect 
               val={formEditPlace.cityid}
               onChangecall={handleSelect}
@@ -537,6 +551,8 @@ function EditPlace({
         <GalleryListManager 
           items={originalPlace?.gallery || []} 
           onRemove={removePhoto}
+          onItemsChange={(updatedItems) => setOriginalPlace(prev => ({ ...prev, gallery: updatedItems }))}
+          enableImageMetadata
           pendingImages={addedImages || []}
           onPendingImagesChange={setAddedImages}
           showUploader
