@@ -103,6 +103,22 @@
     "english": "ENG",
     "spanish": "ESP"
   },
+  "comments": {
+    "heading": "Comments",
+    "add": "Add comment",
+    "title": "Title",
+    "body": "Comment",
+    "submit": "Post comment",
+    "cancel": "Cancel",
+    "reply": "Reply",
+    "replyingTo": "Replying to: {{title}}",
+    "unknownAuthor": "Unknown user",
+    "loading": "Loading comments",
+    "saving": "Posting...",
+    "empty": "No comments yet.",
+    "loadError": "Could not load comments. Please try again later.",
+    "saveError": "Could not post your comment. Please try again."
+  },
   "ranking": {
     "pageTitle": "{{entity}} Leaderboard - AdondeVamos",
     "allPageTitle": "Leaderboard - AdondeVamos",
@@ -113,6 +129,9 @@
     "topPlaces": "Top Places",
     "topTrips": "Top Trips",
     "noVotesYet": "No votes yet",
+    "noVotesForEntity": "No votes yet for {{entity}}",
+    "topVoted": "Top Voted {{entity}}",
+    "entityType": "Entity type",
     "entities": {
       "places": "Places",
       "trips": "Trips",

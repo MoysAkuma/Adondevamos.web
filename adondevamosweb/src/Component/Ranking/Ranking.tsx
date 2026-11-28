@@ -16,6 +16,7 @@ import {
     FlightTakeoff,
     Map
 } from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
 import { styled } from '@mui/material/styles';
 import useRankingApi from '../../hooks/Ranking/useRankingApi';
 import TripCardSkeleton from '../Trips/TripCardSkeleton';
@@ -107,16 +108,12 @@ const ENTITY_ICONS = {
     itineraries: <Map />
 };
 
-const ENTITY_LABELS = {
-    places: 'Places',
-    trips: 'Trips',
-    itineraries: 'Itineraries'
-};
-
 function Ranking({ defaultEntityType = 'places', showSelector = true }) {
     const navigate = useNavigate();
+    const { t } = useTranslation();
     const { loading, error, rankingData, getRanking, validEntityTypes } = useRankingApi();
     const [entityType, setEntityType] = useState(defaultEntityType);
+    const entityLabel = t(`ranking.entities.${entityType}`);
 
     useEffect(() => {
         if (validEntityTypes.includes(entityType)) {
@@ -143,7 +140,7 @@ function Ranking({ defaultEntityType = 'places', showSelector = true }) {
             return (
                 <Box sx={{ textAlign: 'center', py: 4 }}>
                     <Typography variant="body2" color="text.secondary">
-                        No votes yet for {ENTITY_LABELS[entityType]}
+                        {t('ranking.noVotesForEntity', { entity: entityLabel })}
                     </Typography>
                 </Box>
             );
@@ -164,7 +161,7 @@ function Ranking({ defaultEntityType = 'places', showSelector = true }) {
                                 {position}
                             </PositionBadge>
                             <EntityName sx={{ flex: 1, textAlign: 'left', mb: 0 }}>
-                                {item.name || `${ENTITY_LABELS[entityType]} #${item.id}`}
+                                {item.name || `${entityLabel} #${item.id}`}
                             </EntityName>
                             <VoteCount>
                                 ❤️ {item.Votes?.Total || 0}
@@ -192,7 +189,7 @@ function Ranking({ defaultEntityType = 'places', showSelector = true }) {
                 }}
             >
                 <EmojiEvents sx={{ color: '#FCFC00' }} />
-                Top Voted {ENTITY_LABELS[entityType]}
+                {t('ranking.topVoted', { entity: entityLabel })}
             </Typography>
 
             {showSelector && (
@@ -201,7 +198,7 @@ function Ranking({ defaultEntityType = 'places', showSelector = true }) {
                         value={entityType}
                         exclusive
                         onChange={handleEntityTypeChange}
-                        aria-label="entity type"
+                        aria-label={t('ranking.entityType')}
                         size="small"
                         sx={{
                             '& .MuiToggleButton-root': {
@@ -229,7 +226,7 @@ function Ranking({ defaultEntityType = 'places', showSelector = true }) {
                             <ToggleButton key={type} value={type}>
                                 {ENTITY_ICONS[type]}
                                 <Box sx={{ ml: 0.5, display: { xs: 'none', sm: 'block' } }}>
-                                    {ENTITY_LABELS[type]}
+                                    {t(`ranking.entities.${type}`)}
                                 </Box>
                             </ToggleButton>
                         ))}

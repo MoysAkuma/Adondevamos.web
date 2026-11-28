@@ -103,6 +103,22 @@
     "english": "ENG",
     "spanish": "ESP"
   },
+  "comments": {
+    "heading": "Comentarios",
+    "add": "Agregar comentario",
+    "title": "Título",
+    "body": "Comentario",
+    "submit": "Publicar comentario",
+    "cancel": "Cancelar",
+    "reply": "Responder",
+    "replyingTo": "En respuesta a: {{title}}",
+    "unknownAuthor": "Usuario desconocido",
+    "loading": "Cargando comentarios",
+    "saving": "Publicando...",
+    "empty": "Aún no hay comentarios.",
+    "loadError": "No se pudieron cargar los comentarios. Inténtalo más tarde.",
+    "saveError": "No se pudo publicar tu comentario. Inténtalo de nuevo."
+  },
   "ranking": {
     "pageTitle": "Tabla de clasificación de {{entity}} - AdondeVamos",
     "allPageTitle": "Tabla de clasificación - AdondeVamos",
@@ -113,6 +129,9 @@
     "topPlaces": "Mejores lugares",
     "topTrips": "Mejores viajes",
     "noVotesYet": "Aún no hay votos",
+    "noVotesForEntity": "Aún no hay votos para {{entity}}",
+    "topVoted": "Los {{entity}} más votados",
+    "entityType": "Tipo de entidad",
     "entities": {
       "places": "lugares",
       "trips": "viajes",

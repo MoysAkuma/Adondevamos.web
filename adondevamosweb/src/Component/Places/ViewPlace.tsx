@@ -29,6 +29,7 @@ import ImageCarousel from "../Commons/ImageCarousel";
 import usePlaceQueryApi from '../../hooks/Places/usePlaceQueryApi';
 import useVoteApi from '../../hooks/Votes/useVoteApi';
 import SnackbarNotification from '../Commons/SnackbarNotification';
+import Comments from '../Commons/Comments';
 
 // 8-bit Styled Components
 const StyledContainer = styled(Box)(({ theme }) => ({
@@ -453,6 +454,7 @@ function ViewPlace(){
                 </StyledSectionContent>
             </StyledSectionCard>
 
+            {id && <Comments key={`place-${id}`} entity="Places" entityId={id} />}
             {/* Actions Section */}
             <StyledActionsCard>
                 <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>

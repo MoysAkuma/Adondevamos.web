@@ -34,6 +34,7 @@ import ImageCarousel from "../Commons/ImageCarousel";
 import Itinerary from "./Itinerary/Itinerary";
 import ItineraryMap from "./ItineraryMap";
 import SnackbarNotification from '../Commons/SnackbarNotification';
+import Comments from '../Commons/Comments';
 import SearchPlaces from './SearchPlaces';
 import useTripDetailsApi from '../../hooks/Trips/useTripDetailsApi';
 import ViewMemberList from '../View/ViewMemberList';
@@ -677,6 +678,7 @@ function ViewTrip(){
                     />
                 </StyledSectionContent>
             </StyledSectionCard>
+            {id && <Comments key={`trip-${id}`} entity="Trips" entityId={id} />}
             {/* Actions Section */}
             <StyledActionsCard>
                 <Box sx={actionsRowSx}>
