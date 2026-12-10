@@ -34,7 +34,8 @@ const GalleryListManager = ({
     coverImageIndex = null,
     onSetCover = null,
     enableImageMetadata = false,
-    metadataPlaceOptions = []
+    metadataPlaceOptions = [],
+    showPlace = true
 }) => {
     const { t } = useTranslation();
     const [previewOpen, setPreviewOpen] = useState(false);
@@ -295,7 +296,7 @@ const GalleryListManager = ({
 
                     return {
                         ...image,
-                        placeid: payload.placeid,
+                        ...(showPlace ? { placeid: payload.placeid } : {}),
                         captureddate: payload.captureddate,
                         descripcion: payload.descripcion
                     };
@@ -312,7 +313,7 @@ const GalleryListManager = ({
 
                     return {
                         ...image,
-                        placeid: payload.placeid,
+                        ...(showPlace ? { placeid: payload.placeid } : {}),
                         captureddate: payload.captureddate,
                         descripcion: payload.descripcion
                     };
@@ -326,8 +327,8 @@ const GalleryListManager = ({
     };
 
     const shouldShowPlaceSelector =
-        metadataPlaceOptions.length > 0
-        || (metadataDraft.placeid !== '' && metadataDraft.placeid !== null && metadataDraft.placeid !== undefined);
+        showPlace && (metadataPlaceOptions.length > 0
+        || (metadataDraft.placeid !== '' && metadataDraft.placeid !== null && metadataDraft.placeid !== undefined));
 
     const getSortedImages = (images = []) => {
         return [...images].sort((left, right) => {
@@ -421,9 +422,9 @@ const GalleryListManager = ({
                             {t('common.notUploaded')}
                         </Typography>
                     )}
-                    {!isPending && (item.descripcion || item.placeid !== null && item.placeid !== undefined && item.placeid !== '') && (
+                    {!isPending && (item.descripcion || showPlace && item.placeid !== null && item.placeid !== undefined && item.placeid !== '') && (
                         <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                            {item.placeid !== null && item.placeid !== undefined && item.placeid !== '' ? `${t('common.placeInfo', { place: getPlaceName(item.placeid) })}. ` : ''}
+                            {showPlace && item.placeid !== null && item.placeid !== undefined && item.placeid !== '' ? `${t('common.placeInfo', { place: getPlaceName(item.placeid) })}. ` : ''}
                             {item.captureddate ? t('common.dateInfo', { date: item.captureddate }) : ''}
                         </Typography>
                     )}
@@ -531,7 +532,7 @@ const GalleryListManager = ({
                 <DialogActions>
                     <Box sx={{ flexGrow: 1, ml: 2 }}>
                         <Typography variant="body2">{selectedImage?.filename}</Typography>
-                        {selectedImage?.placeid !== null && selectedImage?.placeid !== undefined && selectedImage?.placeid !== '' && (
+                        {showPlace && selectedImage?.placeid !== null && selectedImage?.placeid !== undefined && selectedImage?.placeid !== '' && (
                             <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                                 {t('common.placeInfo', { place: getPlaceName(selectedImage.placeid) })}
                             </Typography>

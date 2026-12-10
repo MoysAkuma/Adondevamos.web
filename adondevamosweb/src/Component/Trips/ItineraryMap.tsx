@@ -36,7 +36,7 @@ import {
  * 
  * Features:
  * - Interactive Leaflet map with OpenStreetMap tiles
- * - Auto-calculates optimal zoom level based on coordinate spread
+ * - Centers on the area where most markers are (median position, ignoring outliers)
  * - Shows labeled markers (A, B, C, ...) for each place in sequence
  * - Draws a path connecting all locations
  * - Zoom in/out and fit bounds controls
@@ -146,25 +146,37 @@ const ItineraryMap = ({ itinerary = [] }) => {
         return valid;
     }, [sortedItinerary]);
 
-    // Calculate map center
-    const mapCenter = useMemo(() => {
+    // Focus on where most markers are: center on the median position and
+    // keep the 75% of markers closest to it, so outliers don't zoom the map out
+    const focusArea = useMemo(() => {
         if (validPlaces.length === 0) return null;
-        
-        const avgLat = validPlaces.reduce((sum, item) => sum + parseFloat(item.place.latitude), 0) / validPlaces.length;
-        const avgLng = validPlaces.reduce((sum, item) => sum + parseFloat(item.place.longitude), 0) / validPlaces.length;
-        
-        return { lat: avgLat, lng: avgLng };
-    }, [validPlaces]);
 
-    // Calculate bounds for all markers
-    const bounds = useMemo(() => {
-        if (validPlaces.length === 0) return null;
-        
-        return validPlaces.map(item => [
+        const points = validPlaces.map(item => [
             parseFloat(item.place.latitude),
             parseFloat(item.place.longitude)
         ]);
+
+        const median = (values) => {
+            const sorted = [...values].sort((a, b) => a - b);
+            const mid = Math.floor(sorted.length / 2);
+            return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+        };
+
+        const centerLat = median(points.map(p => p[0]));
+        const centerLng = median(points.map(p => p[1]));
+        const keepCount = Math.max(2, Math.ceil(points.length * 0.75));
+
+        const bounds = points
+            .map(p => ({ p, d: (p[0] - centerLat) ** 2 + (p[1] - centerLng) ** 2 }))
+            .sort((a, b) => a.d - b.d)
+            .slice(0, keepCount)
+            .map(x => x.p);
+
+        return { center: { lat: centerLat, lng: centerLng }, bounds };
     }, [validPlaces]);
+
+    const mapCenter = focusArea?.center ?? null;
+    const bounds = focusArea?.bounds ?? null;
 
     // Prepare polyline coordinates
     const polylinePositions = useMemo(() => {

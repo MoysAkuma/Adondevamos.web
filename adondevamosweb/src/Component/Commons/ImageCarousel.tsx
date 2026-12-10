@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     Box,
     IconButton,
@@ -59,20 +60,22 @@ const getPlaceNameFromImage = (
     return foundPlace?.name || '';
 };
 
-const formatCapturedDate = (value?: string) => {
+const formatCapturedDate = (value?: string, language?: string) => {
     if (!value) return '';
     // Date-only strings parse as UTC midnight, which shows the previous day in western timezones.
     const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value);
     const parsedDate = new Date(isDateOnly ? `${value}T00:00:00` : value);
     if (Number.isNaN(parsedDate.getTime())) return value;
-    return parsedDate.toLocaleDateString(undefined, {
+    return parsedDate.toLocaleDateString(language, {
         month: 'short',
         day: 'numeric',
         year: 'numeric'
     });
 };
 
-function ImageCarousel({ images = [], title = 'Gallery', places = [] }: ImageCarouselProps) {
+function ImageCarousel({ images = [], title, places = [] }: ImageCarouselProps) {
+    const { t, i18n } = useTranslation();
+    const galleryTitle = title || t('common.gallery');
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -90,7 +93,7 @@ function ImageCarousel({ images = [], title = 'Gallery', places = [] }: ImageCar
                 }}
             >
                 <Typography variant="body2" color="text.secondary">
-                    No images available
+                    {t('common.noImages')}
                 </Typography>
             </Box>
         );
@@ -126,12 +129,12 @@ function ImageCarousel({ images = [], title = 'Gallery', places = [] }: ImageCar
     const currentDescription = getImageDescription(currentImage);
     const currentPlaceName = getPlaceNameFromImage(currentImage, places);
     const currentCapturedDate =
-        typeof currentImage === 'string' ? '' : formatCapturedDate(currentImage?.captureddate);
+        typeof currentImage === 'string' ? '' : formatCapturedDate(currentImage?.captureddate, i18n.resolvedLanguage);
     const zoomImage = images[zoomIndex];
     const zoomPlaceName = getPlaceNameFromImage(zoomImage, places);
     const zoomDescription = getImageDescription(zoomImage);
     const zoomCapturedDate =
-        typeof zoomImage === 'string' ? '' : formatCapturedDate(zoomImage?.captureddate);
+        typeof zoomImage === 'string' ? '' : formatCapturedDate(zoomImage?.captureddate, i18n.resolvedLanguage);
 
     return (
         <>
@@ -152,7 +155,7 @@ function ImageCarousel({ images = [], title = 'Gallery', places = [] }: ImageCar
                 >
                     <img
                         src={imageUrl}
-                        alt={(typeof currentImage === 'string' ? '' : currentImage?.filename) || `${title} ${currentIndex + 1}`}
+                        alt={(typeof currentImage === 'string' ? '' : currentImage?.filename) || `${galleryTitle} ${currentIndex + 1}`}
                         style={{
                             maxWidth: '100%',
                             maxHeight: '100%',
@@ -302,7 +305,7 @@ function ImageCarousel({ images = [], title = 'Gallery', places = [] }: ImageCar
                                 >
                                     <img
                                         src={thumbUrl}
-                                        alt={`Thumbnail ${index + 1}`}
+                                        alt={t('common.thumbnailNumber', { index: index + 1 })}
                                         style={{
                                             width: '100%',
                                             height: '100%',
@@ -355,7 +358,7 @@ function ImageCarousel({ images = [], title = 'Gallery', places = [] }: ImageCar
                     {/* Zoomed Image */}
                     <img
                         src={getImageUrl(zoomImage)}
-                        alt={(typeof zoomImage === 'string' ? '' : zoomImage?.filename) || `${title} ${zoomIndex + 1}`}
+                        alt={(typeof zoomImage === 'string' ? '' : zoomImage?.filename) || `${galleryTitle} ${zoomIndex + 1}`}
                         style={{
                             maxWidth: '90vw',
                             maxHeight: '90vh',

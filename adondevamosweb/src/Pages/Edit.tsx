@@ -14,12 +14,14 @@ import EditUser from "../Component/Users/EditUser";
 import EditPlace from "../Component/Places/EditPlace";
 import { useAuth } from '../context/AuthContext';
 import useCatalogues from "../hooks/useCatalogues";
+import { useTranslation } from 'react-i18next';
 
 export default function Edit() {
+    const { t } = useTranslation();
     //Module to show the search page
     const { opt } = useParams();
 
-    const titleMap: Record<string, string> = { Trip: 'Edit Trip', Itinerary: 'Edit Itinerary', Members: 'Edit Members', Place: 'Edit Place', Profile: 'Edit Profile' };
+    const titleMap: Record<string, string> = { Trip: 'Edit Trip', Itinerary: 'Edit Itinerary', Members: 'Edit Members', Place: t('places.editTitle'), Profile: 'Edit Profile' };
     const pageTitle = `${titleMap[opt ?? ''] ?? 'Edit'} - AdondeVamos`;
     useSeoMeta({ title: pageTitle, ogTitle: pageTitle });
 

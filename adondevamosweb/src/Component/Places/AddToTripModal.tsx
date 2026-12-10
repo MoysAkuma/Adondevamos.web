@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from 'react-i18next';
 import {
     DialogTitle,
     DialogContent,
@@ -50,12 +51,13 @@ interface AddToTripModalProps {
 }
 
 function AddToTripModal({ open, onClose, placeId, userId, onSuccess, onError }: AddToTripModalProps) {
+    const { t } = useTranslation();
     const { getTripsByOwner } = useTripsByOwnerApi();
     const { saveItinerary } = useTripDetailsApi();
 
     const [trips, setTrips] = useState<Trip[]>([]);
     const [loadingTrips, setLoadingTrips] = useState(false);
-    const [tripsError, setTripsError] = useState<string | null>(null);
+    const [tripsError, setTripsError] = useState(false);
 
     const [selectedTripId, setSelectedTripId] = useState<string | number>("");
     const [initialDate, setInitialDate] = useState("");
@@ -66,7 +68,7 @@ function AddToTripModal({ open, onClose, placeId, userId, onSuccess, onError }: 
         if (!open) return;
 
         setLoadingTrips(true);
-        setTripsError(null);
+        setTripsError(false);
         setSelectedTripId("");
         setInitialDate("");
         setFinalDate("");
@@ -79,7 +81,7 @@ function AddToTripModal({ open, onClose, placeId, userId, onSuccess, onError }: 
                 setTrips(res.data.info || []);
             })
             .catch(() => {
-                setTripsError("Failed to load your trips.");
+                setTripsError(true);
             })
             .finally(() => setLoadingTrips(false));
     }, [open, userId, getTripsByOwner]);
@@ -93,10 +95,10 @@ function AddToTripModal({ open, onClose, placeId, userId, onSuccess, onError }: 
                 { Itinerary: [{ placeid: placeId, initialdate: initialDate, finaldate: finalDate }] },
                 "post"
             );
-            onSuccess?.("Place added to trip successfully!");
+            onSuccess?.(t('places.addToTripSuccess'));
             onClose();
         } catch {
-            onError?.("Could not add place to trip. Please try again.");
+            onError?.(t('places.addToTripError'));
         } finally {
             setSubmitting(false);
         }
@@ -112,7 +114,7 @@ function AddToTripModal({ open, onClose, placeId, userId, onSuccess, onError }: 
         <PixelModalDialog open={open} onClose={onClose} fullWidth maxWidth="sm">
             <DialogTitle sx={modalTitleRootSx}>
                 <PixelModalTypography variant="h6" sx={modalTitleTextSx}>
-                    Add to Trip
+                    {t('places.addToTrip')}
                 </PixelModalTypography>
             </DialogTitle>
 
@@ -123,21 +125,21 @@ function AddToTripModal({ open, onClose, placeId, userId, onSuccess, onError }: 
                     </Box>
                 ) : tripsError ? (
                     <Alert severity="error" sx={modalAlertSx}>
-                        {tripsError}
+                        {t('places.loadTripsError')}
                     </Alert>
                 ) : trips.length === 0 ? (
                     <Alert severity="info" sx={modalInfoAlertSx}>
-                        You have no trips yet. Create one first!
+                        {t('places.noTrips')}
                     </Alert>
                 ) : (
                     <Stack spacing={3}>
                         <FormControl fullWidth>
                             <InputLabel sx={modalInputLabelSx}>
-                                Trip Name
+                                {t('trips.tripName')}
                             </InputLabel>
                             <PixelModalSelect
                                 value={selectedTripId}
-                                label="Trip Name"
+                                label={t('trips.tripName')}
                                 onChange={(e) => setSelectedTripId(e.target.value as string | number)}
                             >
                                 {trips.map((trip) => (
@@ -149,7 +151,7 @@ function AddToTripModal({ open, onClose, placeId, userId, onSuccess, onError }: 
                         </FormControl>
 
                         <TextField
-                            label="Initial Date"
+                            label={t('trips.initialDate')}
                             type="date"
                             value={initialDate}
                             onChange={(e) => setInitialDate(e.target.value)}
@@ -159,7 +161,7 @@ function AddToTripModal({ open, onClose, placeId, userId, onSuccess, onError }: 
                         />
 
                         <TextField
-                            label="Final Date"
+                            label={t('trips.finalDate')}
                             type="date"
                             value={finalDate}
                             onChange={(e) => setFinalDate(e.target.value)}
@@ -178,7 +180,7 @@ function AddToTripModal({ open, onClose, placeId, userId, onSuccess, onError }: 
                     disabled={submitting}
                     sx={modalCancelBtnSx}
                 >
-                    Cancel
+                    {t('common.cancel')}
                 </Button>
                 <Button
                     onClick={handleSubmit}
@@ -188,7 +190,7 @@ function AddToTripModal({ open, onClose, placeId, userId, onSuccess, onError }: 
                     {submitting ? (
                         <CircularProgress size={14} sx={{ color: "#fff" }} />
                     ) : (
-                        "Add to Trip"
+                        t('places.addToTrip')
                     )}
                 </Button>
             </DialogActions>

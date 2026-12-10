@@ -1,4 +1,6 @@
 import React from "react";
+import { useTranslation } from 'react-i18next';
+import { Typography } from '@mui/material';
 
 import 
     {
@@ -7,7 +9,16 @@ import
     } from '@mui/material';
 
 function CountriesSelectList({ val, onChangecall, catCountries}){
+    const { t } = useTranslation();
     return (
+        <>
+        <Typography 
+            variant="subtitle1" 
+            component="p" 
+            gutterBottom 
+            align="left">
+          {t('common.country')}
+        </Typography>
         <Select
             id="countryid"
             name="countryid"
@@ -17,7 +28,7 @@ function CountriesSelectList({ val, onChangecall, catCountries}){
             size="small"
             variant="standard"
             >
-                <MenuItem value={0}>-- Select Country --</MenuItem>
+                <MenuItem value={0}>-- {t('common.selectCountry')} --</MenuItem>
             {
                 catCountries?.map(
                     (option) => (
@@ -31,6 +42,8 @@ function CountriesSelectList({ val, onChangecall, catCountries}){
                 )
             }
         </Select>
+        </>
+        
     );
 }
 

@@ -30,6 +30,7 @@ import usePlaceQueryApi from '../../hooks/Places/usePlaceQueryApi';
 import useVoteApi from '../../hooks/Votes/useVoteApi';
 import SnackbarNotification from '../Commons/SnackbarNotification';
 import Comments from '../Commons/Comments';
+import { useTranslation } from 'react-i18next';
 
 // 8-bit Styled Components
 const StyledContainer = styled(Box)(({ theme }) => ({
@@ -129,6 +130,7 @@ const StyledFacilityCard = styled(Card)(({ theme }) => ({
 }));
 
 function ViewPlace(){
+    const { t } = useTranslation();
     //Get id
     const { id } = useParams();
     const { isLogged, user, loading: authLoading, role, hasRole } = useAuth();
@@ -136,7 +138,7 @@ function ViewPlace(){
     const { votePlace, getPlaceVotesSummary } = useVoteApi();
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState<string | boolean>(false);
     const [placeInfo, setPlaceInfo] = useState(null);
     const [liked, setLiked] = useState(false);
     const [snackbar, setSnackbar] = useState({
@@ -156,7 +158,7 @@ function ViewPlace(){
 
     const handleVotePlace = async () => {
         if (!user) {
-            showSnackbar('You must be logged in to vote.', 'warning');
+            showSnackbar(t('places.loginToVote'), 'warning');
             return;
         }
 
@@ -165,11 +167,11 @@ function ViewPlace(){
             await updateVotes();
             setLiked(prevLiked => {
                 const nextLiked = !prevLiked;
-                showSnackbar(nextLiked ? 'Place added to favorites' : 'Place removed from favorites', 'success');
+                showSnackbar(t(nextLiked ? 'places.addedToFavorites' : 'places.removedFromFavorites'), 'success');
                 return nextLiked;
             });
         } catch (error) {
-            showSnackbar('Could not update vote. Please try again.', 'error');
+            showSnackbar(t('places.voteError'), 'error');
             console.error("There was an error liking the trip!", error);
         }
     };
@@ -210,7 +212,7 @@ function ViewPlace(){
             }
             
             setLoading(true);
-            setError(null);
+            setError(false);
             
             try {
                 const response = await getPlace(id, {
@@ -220,7 +222,7 @@ function ViewPlace(){
                 setLiked( response.data.info.userVote || false );
             } catch (err) {
                 console.error("Error getting place info:", err);
-                setError(err.response?.data?.message || 'Failed to fetch place');
+                setError(err.response?.data?.message || true);
             } finally {
                 setLoading(false);
             }
@@ -240,7 +242,7 @@ function ViewPlace(){
     if (error) {
         return (
             <Alert severity="error" sx={{ mt: 2 }}>
-                Error: {error}
+                {t('places.errorWithMessage', { message: error === true ? t('places.fetchError') : error })}
             </Alert>
         );
     }
@@ -248,7 +250,7 @@ function ViewPlace(){
     if (!placeInfo) {
         return (
             <Alert severity="warning" sx={{ mt: 2 }}>
-                Place not found
+                {t('places.notFound')}
             </Alert>
         );
     }
@@ -313,7 +315,7 @@ function ViewPlace(){
                             color: '#FFFFFF'
                         }}
                     >
-                        Address
+                        {t('places.address')}
                     </PixelTypography>
                 </StyledSectionHeader>
                 <StyledSectionContent>
@@ -340,7 +342,7 @@ function ViewPlace(){
                             color: '#FFFFFF'
                         }}
                     >
-                        Location
+                        {t('places.locationHeading')}
                     </PixelTypography>
                 </StyledSectionHeader>
                 <StyledSectionContent>
@@ -367,7 +369,7 @@ function ViewPlace(){
                             color: '#FFFFFF'
                         }}
                     >
-                        Gallery
+                        {t('common.gallery')}
                     </PixelTypography>
                 </StyledSectionHeader>
                 <StyledSectionContent>
@@ -385,7 +387,7 @@ function ViewPlace(){
                             color: '#FFFFFF'
                         }}
                     >
-                        Facilities
+                        {t('places.facilities')}
                     </PixelTypography>
                 </StyledSectionHeader>
                 <StyledSectionContent>
@@ -448,7 +450,7 @@ function ViewPlace(){
                                 fontSize: '0.6rem'
                             }}
                         >
-                            No facilities to show.
+                            {t('places.noFacilities')}
                         </Alert>
                     )}
                 </StyledSectionContent>
@@ -458,7 +460,7 @@ function ViewPlace(){
             {/* Actions Section */}
             <StyledActionsCard>
                 <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
-                    <Tooltip title={liked ? "Unlike" : "Vote this place"}>
+                    <Tooltip title={t(liked ? 'places.unlike' : 'places.votePlace')}>
                         <StyledActionButton
                             onClick={handleVotePlace}
                             size="medium"
@@ -469,7 +471,7 @@ function ViewPlace(){
                         </StyledActionButton>
                     </Tooltip>
 
-                    <Tooltip title="Share place">
+                    <Tooltip title={t('places.sharePlace')}>
                         <StyledActionButton
                             onClick={handleShare}
                             size="medium"
@@ -479,7 +481,7 @@ function ViewPlace(){
                     </Tooltip>
                     
                     {isLogged && (
-                        <Tooltip title="Add to my trip">
+                        <Tooltip title={t('places.addToMyTrip')}>
                             <StyledActionButton
                                 onClick={() => setAddToTripOpen(true)}
                                 size="medium"
@@ -490,7 +492,7 @@ function ViewPlace(){
                     )}
 
                     {hasRole('admin') && (
-                        <Tooltip title="Edit place">
+                        <Tooltip title={t('places.editTitle')}>
                             <StyledActionButton
                                 onClick={handleEdit}
                                 size="medium"

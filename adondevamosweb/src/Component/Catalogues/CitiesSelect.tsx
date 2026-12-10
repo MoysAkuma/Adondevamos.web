@@ -1,20 +1,33 @@
 import React from "react";
+import { useTranslation } from 'react-i18next';
 import 
     {
         MenuItem,
         Select,
         FormControl,
-        FormHelperText
+        FormHelperText,
+        Typography
 } from '@mui/material';
 
 function CitiesSelect({ val, onChangecall, catCities}){
+    const { t } = useTranslation();
     return (
-    <FormControl fullWidth variant="standard">
+    <>
+        <Typography 
+            variant="subtitle1" 
+            component="p" 
+            gutterBottom 
+            align="left">
+            {t('common.city')}
+        </Typography>
         <Select
             id="cityid"
             name="cityid"
             value={val}
             onChange={onChangecall}
+            fullWidth
+            variant="standard"
+            size="small"
             >
             {  
                 catCities?.map((option) => (
@@ -24,8 +37,7 @@ function CitiesSelect({ val, onChangecall, catCities}){
             ))
             }
         </Select>
-        <FormHelperText>Please select your City</FormHelperText>
-    </FormControl>
+        </>
     );
 }
 

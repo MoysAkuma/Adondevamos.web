@@ -430,6 +430,7 @@ function CreatePlace({
 
         <GalleryListManager
           items={[]}
+          showPlace={false}
           pendingImages={addedImages}
           onPendingImagesChange={setAddedImages}
           showUploader

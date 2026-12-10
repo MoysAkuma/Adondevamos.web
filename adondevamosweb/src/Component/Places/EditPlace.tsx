@@ -28,6 +28,7 @@ import useGalleryUpload from '../../hooks/useGalleryUpload';
 import usePlaceMutationApi from '../../hooks/Places/usePlaceMutationApi';
 import usePlaceDetailsApi from '../../hooks/Places/usePlaceDetailsApi';
 import { buildGalleryMetadataSnapshot, normalizeGalleryMetadataForUpdate } from '../Trips/tripGallery.utils';
+import { useTranslation } from 'react-i18next';
 
 function EditPlace({
     catCountries,
@@ -35,6 +36,7 @@ function EditPlace({
     catCities,
     catFacilities
 }) {
+  const { t } = useTranslation();
   const { loading } = useAuth();
   const { uploadImages, isUploading } = useGalleryUpload();
   const { updatePlace } = usePlaceMutationApi();
@@ -114,32 +116,32 @@ function EditPlace({
     try {
       // Validate for field PlaceName
       if (!formEditPlace.name.trim()) {
-        throw new Error('Place name is required');
+        throw new Error(t('places.nameRequired'));
       }
 
       // Validate for field Description
       if (!formEditPlace.description.trim()) {
-        throw new Error('Place description is required');
+        throw new Error(t('places.descriptionRequired'));
       }
 
       // Validate for field Address
       if (!formEditPlace.address.trim()) {
-        throw new Error('Place address is required');
+        throw new Error(t('places.addressRequired'));
       }
 
       // Validate for field Country
       if (!formEditPlace.countryid) {
-        throw new Error('CountryID is required');
+        throw new Error(t('places.countryRequired'));
       }
 
       // Validate for field State
       if (!formEditPlace.stateid) {
-        throw new Error('StateID is required');
+        throw new Error(t('places.stateRequired'));
       }
 
       // Validate for field City
       if (!formEditPlace.cityid) {
-        throw new Error('cityID is required');
+        throw new Error(t('places.cityRequired'));
       }
 
       // API call to update place
@@ -156,7 +158,7 @@ function EditPlace({
       });
 
       if (response.status === 200 || response.status === 201) {
-        setMessageSnack("Place info was updated.");
+        setMessageSnack(t('places.infoUpdated'));
       }
 
       if (JSON.stringify(originalPlace?.facilities) !== JSON.stringify(checkedFacilities)) {
@@ -169,7 +171,7 @@ function EditPlace({
           images: normalizeGalleryMetadataForUpdate(galleryItems)
         });
         setInitialGallerySnapshot(buildGalleryMetadataSnapshot(galleryItems));
-        setMessageSnack("Photo details were updated.");
+        setMessageSnack(t('places.photoDetailsUpdated'));
       }
 
       if (addedImages.length > 0) {
@@ -187,7 +189,7 @@ function EditPlace({
             }))
           })
         });
-        setMessageSnack("Photos were added to gallery.");
+        setMessageSnack(t('places.photosAdded'));
       }
 
       setSubmitSuccess(true);
@@ -196,7 +198,7 @@ function EditPlace({
       }, 3000);
     } catch (error) {
       setSubmitError(error.response?.data?.message || error.message);
-      setMessageSnack(`Error updating place: ${error.message}`);
+      setMessageSnack(t('places.updateError', { message: error.message }));
     } finally {
       setIsSubmitting(false);
     }
@@ -256,10 +258,10 @@ function EditPlace({
 
     try {
       await saveFacilities(id, formSaveFacilities, 'put');
-      setMessageSnack("Facilities were updated.");
+      setMessageSnack(t('places.facilitiesUpdated'));
     } catch (error) {
       console.error("Error updating facilities");
-      setMessageSnack("Error updating facilities.");
+      setMessageSnack(t('places.facilitiesUpdateError'));
       throw error;
     }
   };
@@ -268,7 +270,7 @@ function EditPlace({
     try {
       const response = await removeGalleryImage(id, item.id);
       if (response.status === 200 || response.status === 204) {
-        setMessageSnack("Photo was removed from gallery.");
+        setMessageSnack(t('places.photoRemoved'));
         // Update originalPlace state to reflect removal
         setOriginalPlace(prev => ({
           ...prev,
@@ -276,7 +278,7 @@ function EditPlace({
         }));
       }
     } catch (error) {
-      setMessageSnack(`Error removing photo: ${error.message}`);
+      setMessageSnack(t('places.photoRemoveError', { message: error.message }));
       console.error('Error removing photo from gallery:', error);
     }
   };
@@ -386,8 +388,9 @@ function EditPlace({
 
   return (
     <>
-      <Typography variant="h5" align="center" gutterBottom>
-        Edit Place
+      <Typography variant="h5" 
+      align="center" gutterBottom>
+        {t('places.editTitle')}
       </Typography>
       <Box
         component="form"
@@ -399,50 +402,66 @@ function EditPlace({
           width: '100%'
         }}
       >
-        <Typography variant="h6" component="h6" gutterBottom align="left">
-          Place Info
+        <Typography variant="h6" 
+        component="h6" gutterBottom 
+        align="center">
+          {t('places.info')}
         </Typography>
 
-        <TextField
-          id="name"
-          name="name"
-          label="Name"
-          placeholder="Name of place"
-          variant="standard"
-          onChange={handleChange}
-          size={isMobile ? 'small' : 'medium'}
-          value={formEditPlace.name}
-          fullWidth
-          required
-        />
+        <Box>
+          <Typography component="label" htmlFor="name" sx={{ display: 'block' }}>
+            {t('users.name')} *
+          </Typography>
+          <TextField
+            id="name"
+            name="name"
+            placeholder={t('places.namePlaceholder')}
+            variant="standard"
+            onChange={handleChange}
+            size={isMobile ? 'small' : 'medium'}
+            value={formEditPlace.name}
+            fullWidth
+            required
+          />
+        </Box>
 
-        <TextField
-          fullWidth
-          name="description"
-          id="description"
-          label="Description"
-          variant="standard"
-          multiline
-          minRows={3}
-          placeholder="About this place"
-          onChange={handleChange}
-          value={formEditPlace.description}
-        />
+        <Box>
+          <Typography component="label" htmlFor="description" sx={{ display: 'block' }}>
+            {t('users.description')}
+          </Typography>
+          <TextField
+            fullWidth
+            name="description"
+            id="description"
+            variant="standard"
+            multiline
+            minRows={3}
+            placeholder={t('places.descriptionPlaceholder')}
+            onChange={handleChange}
+            value={formEditPlace.description}
+          />
+        </Box>
 
-        <Typography variant="h6" component="h6" gutterBottom align="left">
-          Ubication
+        <Typography variant="h6" 
+        component="h6" gutterBottom 
+        align="center">
+          {t('places.locationHeading')}
         </Typography>
 
-        <TextField
-          fullWidth
-          name="address"
-          id="address"
-          label="Address"
-          variant="standard"
-          placeholder="Address of place"
-          onChange={handleChange}
-          value={formEditPlace.address}
-        />
+        <Box>
+          <Typography component="label" htmlFor="address" sx={{ display: 'block' }}>
+            {t('places.address')}
+          </Typography>
+          <TextField
+            fullWidth
+            name="address"
+            id="address"
+            variant="standard"
+            placeholder={t('places.addressPlaceholder')}
+            onChange={handleChange}
+            value={formEditPlace.address}
+          />
+        </Box>
         
         <CountriesSelectList 
           val={formEditPlace.countryid} 
@@ -457,7 +476,7 @@ function EditPlace({
               onChangecall={handleSelect}
               catStates={filteredStates}
             />
-          ) : <>Please, select a country.<br/></>
+          ) : <>{t('places.selectCountryFirst')}<br/></>
         }
 
         {
@@ -467,13 +486,13 @@ function EditPlace({
               onChangecall={handleSelect}
               catCities={filteredCities}
             />
-          ) : <>Please, select a state.<br/></>
+          ) : <>{t('places.selectStateFirst')}<br/></>
         }
 
         <Typography variant="h6" 
         component="h6" 
-        gutterBottom align="left">
-          Map Location
+        gutterBottom align="center">
+          {t('places.mapLocation')}
         </Typography>
 
         <LocationPicker
@@ -491,7 +510,7 @@ function EditPlace({
         />
                 
         <Typography variant="h6" component="h6" gutterBottom align="left">
-          Facilities
+          {t('places.facilities')}
         </Typography>
 
         <Box
@@ -550,6 +569,7 @@ function EditPlace({
 
         <GalleryListManager 
           items={originalPlace?.gallery || []} 
+          showPlace={false}
           onRemove={removePhoto}
           onItemsChange={(updatedItems) => setOriginalPlace(prev => ({ ...prev, gallery: updatedItems }))}
           enableImageMetadata
@@ -575,7 +595,7 @@ function EditPlace({
                 console.log('Cover image persisted:', idOrIndex);
               } catch (error) {
                 console.error('Failed to set cover image:', error);
-                setSubmitError('Failed to set cover image. Please try again.');
+                setSubmitError(t('places.coverUpdateError'));
               }
             } else {
               // It's a pending image index - will be set on save
@@ -610,7 +630,7 @@ function EditPlace({
           variant="text"
           startIcon={<Save/>}
         >
-          Save changes
+          {t('places.saveChanges')}
         </Button>
       </Box>
     </>
