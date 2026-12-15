@@ -13,6 +13,9 @@ export const CommentsHeader = styled(Box)(({ theme }) => ({
   backgroundColor: '#52B788',
   borderBottom: '4px solid #2C2C2C',
   padding: theme.spacing(2),
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
 }));
 
 export const CommentsContent = styled(CardContent)(({ theme }) => ({
@@ -23,12 +26,14 @@ export const CommentsContent = styled(CardContent)(({ theme }) => ({
   },
 }));
 
-export const CommentsTitle = styled(Typography)(() => ({
+export const CommentsTitle = styled(Typography)(({ theme }) => ({
   margin: 0,
-  color: '#2C2C2C',
+  color: '#FFFFFF',
   fontFamily: "'Press Start 2P', cursive",
-  fontSize: '1rem',
-  lineHeight: 1.5,
+  fontSize: '0.8rem',
+  [theme.breakpoints.up('sm')]: {
+    fontSize: '1rem',
+  },
 }));
 
 export const PixelButton = styled(Button)(({ theme }) => ({
@@ -93,9 +98,12 @@ export const ReplyingText = styled(Typography)(() => ({
   lineHeight: 1.7,
 }));
 
-export const CommentItem = styled(Box)<{ isReply?: boolean }>(({ theme, isReply }) => ({
+export const CommentItem = styled(Box, {
+  shouldForwardProp: (prop) => prop !== 'isReply',
+})<{ isReply?: boolean }>(({ theme, isReply }) => ({
   border: '3px solid #2C2C2C',
-  backgroundColor: '#FFFFFF',
+  borderLeft: isReply ? '6px solid #3D5A80' : '3px solid #2C2C2C',
+  backgroundColor: isReply ? '#E8F4FD' : '#FFFFFF',
   boxShadow: '4px 4px 0px rgba(44,44,44,0.22)',
   padding: theme.spacing(2),
   marginLeft: isReply ? theme.spacing(3) : 0,

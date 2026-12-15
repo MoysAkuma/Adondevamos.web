@@ -10,7 +10,6 @@ import { NotListedLocation, Menu as MenuIcon } from "@mui/icons-material";
 import UserProfileAvatar from "../Users/UserProfileAvatar";
 import { useNavbarConfig } from "../../hooks/useNavbarConfig";
 import { useTranslation } from "react-i18next";
-import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function AppBarComp() {
     const { isLogged, loading, role, logout } = useAuth();
@@ -111,7 +110,6 @@ export default function AppBarComp() {
                             </Box>
                         </>
                     )}
-                    <LanguageSwitcher />
                 </Toolbar>
             </Container>
         </AppBar>

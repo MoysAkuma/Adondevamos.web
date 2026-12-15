@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import 
     {
-        CircularProgress,
         Typography,
         Box,
         IconButton,
@@ -17,9 +16,11 @@ import
         DialogTitle,
         DialogContent,
         DialogActions,
-        Button
+        Button,
+        Skeleton
     } from '@mui/material'; 
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import useTripById from '../../hooks/Trips/useTripById';
 import useVoteApi from '../../hooks/Votes/useVoteApi';
@@ -49,7 +50,6 @@ import {
     StyledActionsCard,
     StyledActionButton,
     PixelTypography,
-    pageLoadingSx,
     warningAlertSx,
     errorAlertSx,
     tripTitleSx,
@@ -69,6 +69,68 @@ import {
     pendingPlacesListSx,
 } from '../../Css/Trips/trips.styles';
 
+function TripSectionSkeleton({ rows = 2, rowHeight = 40 }: { rows?: number; rowHeight?: number }) {
+    return (
+        <StyledSectionCard>
+            <StyledSectionHeader>
+                <Skeleton variant="text" width="35%" height={32} />
+            </StyledSectionHeader>
+            <StyledSectionContent>
+                <Stack spacing={1}>
+                    {Array.from({ length: rows }, (_, index) => (
+                        <Skeleton key={index} variant="rounded" height={rowHeight} />
+                    ))}
+                </Stack>
+            </StyledSectionContent>
+        </StyledSectionCard>
+    );
+}
+
+function ViewTripSkeleton() {
+    return (
+        <StyledContainer aria-busy="true">
+            <StyledHeaderCard>
+                <StyledHeaderContent>
+                    <Skeleton variant="text" width="70%" height={56} sx={{ mx: 'auto', mb: 1 }} />
+                    <Skeleton variant="text" width="90%" height={24} sx={{ mx: 'auto' }} />
+                    <Skeleton variant="text" width="65%" height={24} sx={{ mx: 'auto', mb: 2 }} />
+                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="center" alignItems="center">
+                        <Skeleton variant="text" width={140} height={24} />
+                        <Skeleton variant="text" width={180} height={24} />
+                    </Stack>
+                </StyledHeaderContent>
+            </StyledHeaderCard>
+
+            <Box
+                sx={{
+                    height: { xs: 200, sm: 300 },
+                    border: '4px solid #2C2C2C',
+                    boxShadow: '8px 8px 0px rgba(0,0,0,0.3)',
+                    mb: 3,
+                }}
+            >
+                <Skeleton variant="rectangular" width="100%" height="100%" />
+            </Box>
+
+            <TripSectionSkeleton rows={2} rowHeight={48} />
+            <TripSectionSkeleton rows={3} rowHeight={80} />
+            <TripSectionSkeleton rows={1} rowHeight={260} />
+            <TripSectionSkeleton rows={2} rowHeight={56} />
+            <TripSectionSkeleton rows={3} rowHeight={40} />
+            <TripSectionSkeleton rows={1} rowHeight={220} />
+            <TripSectionSkeleton rows={3} rowHeight={40} />
+
+            <StyledActionsCard>
+                <Box sx={actionsRowSx}>
+                    {[0, 1, 2].map((item) => (
+                        <Skeleton key={item} variant="rounded" width={48} height={48} />
+                    ))}
+                </Box>
+            </StyledActionsCard>
+        </StyledContainer>
+    );
+}
+
 function ViewTrip(){
     type CountryVisitStat = {
         id: number;
@@ -80,6 +142,7 @@ function ViewTrip(){
     const { id } = useParams();
     const navigate = useNavigate();
     const { isLogged, user } = useAuth();
+    const { t } = useTranslation();
     const { voteTrip, getTripVotesSummary, voteItineraryPlace } = useVoteApi();
     const { saveItinerary } = useTripDetailsApi();
     const [liked, setLiked] = useState(false);
@@ -149,7 +212,7 @@ function ViewTrip(){
 
     const handleVoteTrip = async () => {
         if (!user) {
-            showSnackbar('You must be logged in to vote.', 'warning');
+            showSnackbar(t('viewTrip.loginToVote'), 'warning');
             return;
         }
 
@@ -158,11 +221,11 @@ function ViewTrip(){
             await updateVotes();
             setLiked(prevLiked => {
                 const nextLiked = !prevLiked;
-                showSnackbar(nextLiked ? 'Trip added to favorites' : 'Trip removed from favorites', 'success');
+                showSnackbar(nextLiked ? t('viewTrip.addedToFavorites') : t('viewTrip.removedFromFavorites'), 'success');
                 return nextLiked;
             });
         } catch (error) {
-            showSnackbar('Could not update vote. Please try again.', 'error');
+            showSnackbar(t('viewTrip.voteError'), 'error');
             console.error("There was an error liking the trip!", error);
         }
     };
@@ -232,7 +295,7 @@ function ViewTrip(){
         );
 
         if (duplicate) {
-            showSnackbar('This exact place and date range is already queued.', 'warning');
+            showSnackbar(t('viewTrip.duplicateQueued'), 'warning');
             return;
         }
 
@@ -245,12 +308,12 @@ function ViewTrip(){
 
     const handleSaveQueuedPlaces = async () => {
         if (!canManageTripContent) {
-            showSnackbar('Only trip owner or members can use quick add.', 'warning');
+            showSnackbar(t('viewTrip.quickAddPermission'), 'warning');
             return;
         }
 
         if (pendingPlaces.length === 0) {
-            showSnackbar('Add at least one place before saving.', 'warning');
+            showSnackbar(t('viewTrip.addAtLeastOne'), 'warning');
             return;
         }
 
@@ -266,12 +329,12 @@ function ViewTrip(){
             };
 
             await saveItinerary(id, rq, 'post');
-            showSnackbar('Places added successfully.', 'success');
+            showSnackbar(t('viewTrip.placesAdded'), 'success');
             setAddPlaceModalOpen(false);
             setPendingPlaces([]);
             window.location.reload();
         } catch (error) {
-            showSnackbar('Could not add the selected places.', 'error');
+            showSnackbar(t('viewTrip.placesAddError'), 'error');
             console.error('Error adding places to itinerary:', error);
         } finally {
             setIsSavingPlaces(false);
@@ -313,11 +376,7 @@ function ViewTrip(){
     
 
     if (loadingPage) {
-        return (
-            <Box sx={pageLoadingSx}>
-                <CircularProgress />
-            </Box>
-        );
+        return <ViewTripSkeleton />;
     }
     
     if (notFound) {
@@ -327,7 +386,7 @@ function ViewTrip(){
                     severity="warning" 
                     sx={warningAlertSx}
                 >
-                    Trip not found
+                    {t('viewTrip.notFound')}
                 </Alert>
             </StyledContainer>
         );
@@ -340,7 +399,7 @@ function ViewTrip(){
                     severity="error" 
                     sx={errorAlertSx}
                 >
-                    Error: {error}
+                    {t('viewTrip.errorWithMessage', { message: error })}
                 </Alert>
             </StyledContainer>
         );
@@ -353,7 +412,7 @@ function ViewTrip(){
                     severity="warning" 
                     sx={warningAlertSx}
                 >
-                    Trip not found
+                    {t('viewTrip.notFound')}
                 </Alert>
             </StyledContainer>
         );
@@ -361,26 +420,26 @@ function ViewTrip(){
 
     const itineraryItems = Array.isArray(tripInfo?.itinerary) ? tripInfo.itinerary : [];
 
-    const countriesVisitedMap = itineraryItems.reduce<Map<number, CountryVisitStat>>((acc, item) => {
+    const countriesVisitedMap = new Map<number, CountryVisitStat>();
+
+    itineraryItems.forEach((item: { place?: { Country?: { id?: number | string; name?: string }; id?: number | string } }) => {
         const country = item?.place?.Country;
         const placeId = Number(item?.place?.id);
         const countryId = Number(country?.id);
 
         if (!countryId || !country?.name || !placeId) {
-            return acc;
+            return;
         }
 
-        const existing = acc.get(countryId) || {
+        const existing = countriesVisitedMap.get(countryId) || {
             id: countryId,
             name: country.name,
             placeIds: new Set<number>()
         };
 
         existing.placeIds.add(placeId);
-        acc.set(countryId, existing);
-
-        return acc;
-    }, new Map<number, CountryVisitStat>());
+        countriesVisitedMap.set(countryId, existing);
+    });
 
     const countriesVisitedStats = [...countriesVisitedMap.values()].map((country) => ({
         id: country.id,
@@ -409,8 +468,8 @@ function ViewTrip(){
                 id: placeId,
                 name: placeName,
                 totalVotes,
-                cityName: item?.place?.City?.name || 'Unknown city',
-                countryName: item?.place?.Country?.name || 'Unknown country'
+                cityName: item?.place?.City?.name || t('viewTrip.unknownCity'),
+                countryName: item?.place?.Country?.name || t('viewTrip.unknownCountry')
             });
         }
 
@@ -429,7 +488,6 @@ function ViewTrip(){
                 <StyledHeaderContent>
                     <PixelTypography 
                         variant="h3" 
-                        component="h1" 
                         sx={tripTitleSx}
                     >
                         {tripInfo.name}
@@ -465,9 +523,7 @@ function ViewTrip(){
                 </StyledHeaderContent>
             </StyledHeaderCard>
             <StyledBanner
-                component="img"
                 image={getBannerImage()}
-                alt="Trip banner"
             />
 
             {/* Members Section */}
@@ -478,10 +534,10 @@ function ViewTrip(){
                             variant="h5" 
                             sx={sectionTitleSx}
                         >
-                            Members
+                            {t('viewTrip.members')}
                         </PixelTypography>
                         {isOwnerOrMember() && (
-                            <Tooltip title="Manage members">
+                            <Tooltip title={t('viewTrip.manageMembers')}>
                                 <StyledActionButton
                                     onClick={handleEditMembers}
                                     size="small"
@@ -501,7 +557,7 @@ function ViewTrip(){
                             severity="warning"
                             sx={emptyMembersAlertSx}
                         >
-                            This trip has no member list yet.
+                            {t('viewTrip.noMembers')}
                         </Alert>
                     )}
                 </StyledSectionContent>
@@ -514,10 +570,10 @@ function ViewTrip(){
                             variant="h5" 
                             sx={sectionTitleSx}
                         >
-                            Itinerary
+                            {t('viewTrip.itinerary')}
                         </PixelTypography>
                         {canManageTripContent && (
-                            <Tooltip title="Add place">
+                            <Tooltip title={t('viewTrip.addPlace')}>
                                 <StyledActionButton
                                     onClick={handleAddPlace}
                                     size="small"
@@ -539,7 +595,7 @@ function ViewTrip(){
                         }}
                         callBackFavorite={async (placeId, tripId) => {
                             if (!user) {
-                                showSnackbar('You must be logged in to vote.', 'warning');
+                                showSnackbar(t('viewTrip.loginToVote'), 'warning');
                                 return;
                             }
                             
@@ -551,9 +607,9 @@ function ViewTrip(){
                             
                             try {
                                 await voteItineraryPlace(placeId, tripId, user);
-                                showSnackbar('Vote updated successfully', 'success');
+                                showSnackbar(t('viewTrip.placeVoteUpdated'), 'success');
                             } catch (error) {
-                                showSnackbar('Could not update vote. Please try again.', 'error');
+                                showSnackbar(t('viewTrip.voteError'), 'error');
                                 console.error("There was an error voting for the place!", error);
                             } finally {
                                 setIsVotingPlace(false);
@@ -573,13 +629,13 @@ function ViewTrip(){
                         variant="h5" 
                         sx={sectionTitleSx}
                     >
-                        Countries Visited
+                        {t('viewTrip.countriesVisited')}
                     </PixelTypography>
                 </StyledSectionHeader>
                 <StyledSectionContent>
                     {countriesVisitedStats.length === 0 ? (
                         <Alert severity="info">
-                            No countries available from itinerary yet.
+                            {t('viewTrip.noCountries')}
                         </Alert>
                     ) : (
                         <List>
@@ -588,7 +644,7 @@ function ViewTrip(){
                                     <ListItemButton onClick={() => navigate(`/locations/country/${country.id}`)}>
                                         <ListItemText
                                             primary={country.name}
-                                            secondary={`${country.placesCount} place${country.placesCount === 1 ? '' : 's'} visited`}
+                                            secondary={t('viewTrip.placesVisited', { count: country.placesCount })}
                                         />
                                     </ListItemButton>
                                 </ListItem>
@@ -605,25 +661,25 @@ function ViewTrip(){
                         variant="h5" 
                         sx={sectionTitleSx}
                     >
-                        Trip Summary
+                        {t('viewTrip.tripSummary')}
                     </PixelTypography>
                 </StyledSectionHeader>
                 <StyledSectionContent>
                     <Stack spacing={2}>
                         <Typography variant="body1">
-                            Cities visited: {citiesVisited.length}
+                            {t('viewTrip.citiesVisitedCount', { count: citiesVisited.length })}
                         </Typography>
                         <Typography variant="body1">
-                            Countries visited: {countriesVisitedStats.length}
+                            {t('viewTrip.countriesVisitedCount', { count: countriesVisitedStats.length })}
                         </Typography>
 
                         <Box>
                             <Typography variant="subtitle1" sx={{ mb: 1 }}>
-                                Most voted places
+                                {t('viewTrip.mostVotedPlaces')}
                             </Typography>
                             {mostVotedPlaces.length === 0 ? (
                                 <Alert severity="info">
-                                    No votes recorded for itinerary places yet.
+                                    {t('viewTrip.noPlaceVotes')}
                                 </Alert>
                             ) : (
                                 <List>
@@ -631,7 +687,7 @@ function ViewTrip(){
                                         <ListItem key={place.id}>
                                             <ListItemText
                                                 primary={`${index + 1}. ${place.name}`}
-                                                secondary={`${place.cityName}, ${place.countryName} - ${place.totalVotes} votes`}
+                                                secondary={t('viewTrip.placeVotesSummary', { city: place.cityName, country: place.countryName, count: place.totalVotes })}
                                             />
                                         </ListItem>
                                     ))}
@@ -650,10 +706,10 @@ function ViewTrip(){
                             variant="h5" 
                             sx={sectionTitleSx}
                         >
-                            Gallery
+                            {t('viewTrip.gallery')}
                         </PixelTypography>
                         {canManageTripContent && (
-                            <Tooltip title="Manage gallery">
+                            <Tooltip title={t('viewTrip.manageGallery')}>
                                 <StyledActionButton
                                     onClick={handleEditGallery}
                                     size="small"
@@ -682,7 +738,7 @@ function ViewTrip(){
             {/* Actions Section */}
             <StyledActionsCard>
                 <Box sx={actionsRowSx}>
-                    <Tooltip title={liked ? "Unlike" : "Vote this trip"}>
+                    <Tooltip title={liked ? t('viewTrip.unlike') : t('viewTrip.voteTrip')}>
                         <StyledActionButton
                             onClick={handleVoteTrip}
                             size="medium"
@@ -693,7 +749,7 @@ function ViewTrip(){
                         </StyledActionButton>
                     </Tooltip>
 
-                    <Tooltip title="Share trip">
+                    <Tooltip title={t('viewTrip.shareTrip')}>
                         <StyledActionButton
                             onClick={handleShare}
                             size="medium"
@@ -703,7 +759,7 @@ function ViewTrip(){
                     </Tooltip>
                     
                     {isOwner && (
-                        <Tooltip title="Edit trip">
+                        <Tooltip title={t('viewTrip.editTrip')}>
                             <StyledActionButton
                                 onClick={handleEdit}
                                 size="medium"
@@ -732,7 +788,7 @@ function ViewTrip(){
                 <DialogTitle>
                     <Box sx={dialogTitleRowSx}>
                         <Typography variant="h6" sx={dialogTitleSx}>
-                            Add Place to Itinerary
+                            {t('viewTrip.addPlaceTitle')}
                         </Typography>
                         <IconButton onClick={handleCloseAddPlaceModal} disabled={isSavingPlaces}>
                             <Close />
@@ -742,7 +798,7 @@ function ViewTrip(){
                 <DialogContent dividers>
                     <Stack spacing={3}>
                         <Alert severity="info">
-                            Search a place, select dates, and queue as many entries as you need before saving.
+                            {t('viewTrip.addPlaceInfo')}
                         </Alert>
 
                         <SearchPlaces
@@ -753,11 +809,11 @@ function ViewTrip(){
 
                         <Box>
                             <Typography variant="subtitle1" sx={pendingPlacesTitleSx}>
-                                Pending places ({pendingPlaces.length})
+                                {t('viewTrip.pendingPlaces', { count: pendingPlaces.length })}
                             </Typography>
 
                             {pendingPlaces.length === 0 ? (
-                                <Alert severity="warning">No places queued yet.</Alert>
+                                <Alert severity="warning">{t('viewTrip.noPlacesQueued')}</Alert>
                             ) : (
                                 <List sx={pendingPlacesListSx}>
                                     {pendingPlaces.map((item, index) => (
@@ -782,14 +838,14 @@ function ViewTrip(){
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={handleCloseAddPlaceModal} disabled={isSavingPlaces}>
-                        Cancel
+                        {t('viewTrip.cancel')}
                     </Button>
                     <Button
                         variant="contained"
                         onClick={handleSaveQueuedPlaces}
                         disabled={isSavingPlaces || pendingPlaces.length === 0}
                     >
-                        Save Places
+                        {t('viewTrip.savePlaces')}
                     </Button>
                 </DialogActions>
             </Dialog>

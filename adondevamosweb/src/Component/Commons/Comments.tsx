@@ -1,5 +1,6 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Box, Stack, Typography } from '@mui/material';
+import ReplyIcon from '@mui/icons-material/Reply';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import useApi from '../../hooks/useApi';
@@ -26,7 +27,7 @@ type Comment = {
     user_tag: string | null;
     title: string;
     body: string;
-    answerd_to: string | null;
+    answered_to: string | null;
 };
 
 type CommentsProps = {
@@ -58,7 +59,6 @@ function Comments({ entity, entityId }: CommentsProps) {
     }, [get, url]);
 
     useEffect(() => {
-        if (!isLogged) return;
         let active = true;
         setLoading(true);
         setLoadError(false);
@@ -67,7 +67,7 @@ function Comments({ entity, entityId }: CommentsProps) {
             .catch(() => { if (active) setLoadError(true); })
             .finally(() => { if (active) setLoading(false); });
         return () => { active = false; };
-    }, [isLogged, loadComments]);
+    }, [loadComments]);
 
     const openForm = (parent: Comment | null) => {
         setReplyTo(parent);
@@ -108,16 +108,14 @@ function Comments({ entity, entityId }: CommentsProps) {
         }
     };
 
-    if (!isLogged) return null;
-
     return (
         <CommentsCard>
             <CommentsHeader>
-                <CommentsTitle component="h2" variant="h6">{t('comments.heading')}</CommentsTitle>
+                <CommentsTitle as="h2" variant="h5">{t('comments.heading')}</CommentsTitle>
             </CommentsHeader>
             <CommentsContent>
                 <Stack spacing={2}>
-                {!formOpen && (
+                {isLogged && !formOpen && (
                     <PixelButton onClick={() => openForm(null)} disabled={saving}>
                         {t('comments.add')}
                     </PixelButton>
@@ -144,15 +142,23 @@ function Comments({ entity, entityId }: CommentsProps) {
                 {loadError && <CommentAlert severity="error">{t('comments.loadError')}</CommentAlert>}
                 {!loading && !loadError && comments.length === 0 && <Typography>{t('comments.empty')}</Typography>}
                 {comments.map((comment) => {
-                    const parent = comments.find((item) => item.id === comment.answerd_to);
+                    const parent = comments.find((item) => item.id === comment.answered_to);
+                    const isReply = Boolean(comment.answered_to);
                     return (
-                        <CommentItem key={comment.id} isReply={Boolean(parent)}>
-                            {parent && <ReplyingText variant="caption">{t('comments.replyingTo', { title: parent.title })}</ReplyingText>}
-                            <CommentTitle variant="subtitle1">{comment.title}</CommentTitle>
-                            <CommentAuthor variant="caption">{comment.user_tag || t('comments.unknownAuthor')}</CommentAuthor>
-                            <CommentBody>{comment.body}</CommentBody>
-                            <PixelButton size="small" onClick={() => openForm(comment)} disabled={saving}>{t('comments.reply')}</PixelButton>
-                        </CommentItem>
+                        <Box key={comment.id}>
+                            <CommentItem isReply={isReply}>
+                                {isReply && (
+                                    <ReplyingText variant="caption" sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                                        <ReplyIcon fontSize="small" aria-hidden="true" />
+                                        {parent ? t('comments.replyingTo', { title: parent.title }) : t('comments.replyLabel')}
+                                    </ReplyingText>
+                                )}
+                                <CommentTitle variant="subtitle1">{comment.title}</CommentTitle>
+                                <CommentAuthor variant="caption">{comment.user_tag || t('comments.unknownAuthor')}</CommentAuthor>
+                                <CommentBody>{comment.body}</CommentBody>
+                                {isLogged && <PixelButton size="small" onClick={() => openForm(comment)} disabled={saving}>{t('comments.reply')}</PixelButton>}
+                            </CommentItem>
+                        </Box>
                     );
                 })}
                 </Stack>

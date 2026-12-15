@@ -2,6 +2,7 @@ import React from 'react';
 import { Box, Container } from '@mui/material';
 import AdSense from '../../components/AdSense';
 import { Trans, useTranslation } from 'react-i18next';
+import LanguageSwitcher from './LanguageSwitcher';
 
 const CenteredTemplate = ({ children }) => {
   const { t } = useTranslation();
@@ -50,6 +51,9 @@ const CenteredTemplate = ({ children }) => {
         sx={{
           mt: 1,
           mb: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           textAlign: 'center',
           color: 'white',
           '& a, & a:visited, & a:hover, & a:active': {
@@ -59,8 +63,10 @@ const CenteredTemplate = ({ children }) => {
       >
         <Trans
           i18nKey="common.siteCredit"
-          components={[<a key="credit" href="https://github.com/MoysAkuma">@MoysAkuma</a>]}
+          wrap="span"
+          components={[<a key="credit" href="https://github.com/MoysAkuma" style={{ marginLeft: '0.25em' }}>@MoysAkuma</a>]}
         />
+        <LanguageSwitcher />
       </Box>
     </Box>
   </>

@@ -3,7 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 
 import 
     {
-        Typography,
         Box,
         CircularProgress,
         Alert,
@@ -11,13 +10,8 @@ import
         Tooltip,
         Divider,
         Paper,
-        IconButton,
         Badge,
-        Card,
-        CardContent,
-        CardMedia
     } from '@mui/material';
-import { styled } from '@mui/material/styles';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import ShareIcon from '@mui/icons-material/Share';
 import { FavoriteBorder, Edit, AddLocation } from '@mui/icons-material';
@@ -31,103 +25,19 @@ import useVoteApi from '../../hooks/Votes/useVoteApi';
 import SnackbarNotification from '../Commons/SnackbarNotification';
 import Comments from '../Commons/Comments';
 import { useTranslation } from 'react-i18next';
-
-// 8-bit Styled Components
-const StyledContainer = styled(Box)(({ theme }) => ({
-    maxWidth: '800px',
-    margin: '0 auto',
-    padding: theme.spacing(2),
-}));
-
-const StyledBanner = styled(CardMedia)(({ theme }) => ({
-    height: 300,
-    borderRadius: 0,
-    border: '4px solid #2C2C2C',
-    boxShadow: '8px 8px 0px rgba(0,0,0,0.3)',
-    marginBottom: theme.spacing(3),
-    objectFit: 'cover',
-    [theme.breakpoints.down('sm')]: {
-        height: 200,
-    },
-}));
-
-const StyledHeaderCard = styled(Card)(({ theme }) => ({
-    borderRadius: 0,
-    border: '4px solid #2C2C2C',
-    boxShadow: '8px 8px 0px rgba(0,0,0,0.3)',
-    marginBottom: theme.spacing(3),
-    backgroundColor: '#3D5A80',
-}));
-
-const StyledHeaderContent = styled(CardContent)(({ theme }) => ({
-    backgroundColor: '#3D5A80',
-    color: '#FFFFFF',
-    padding: theme.spacing(3),
-    textAlign: 'center',
-}));
-
-const StyledSectionCard = styled(Card)(({ theme }) => ({
-    borderRadius: 0,
-    border: '4px solid #2C2C2C',
-    boxShadow: '8px 8px 0px rgba(0,0,0,0.3)',
-    marginBottom: theme.spacing(3),
-}));
-
-const StyledSectionHeader = styled(Box)(({ theme }) => ({
-    backgroundColor: '#52B788',
-    padding: theme.spacing(2),
-    borderBottom: '4px solid #2C2C2C',
-}));
-
-const StyledSectionContent = styled(CardContent)(({ theme }) => ({
-    backgroundColor: '#E0AC69',
-    padding: theme.spacing(2),
-    '&:last-child': {
-        paddingBottom: theme.spacing(2),
-    },
-}));
-
-const StyledActionsCard = styled(Card)(({ theme }) => ({
-    borderRadius: 0,
-    border: '4px solid #2C2C2C',
-    boxShadow: '8px 8px 0px rgba(0,0,0,0.3)',
-    backgroundColor: '#52B788',
-    padding: theme.spacing(2),
-}));
-
-const StyledActionButton = styled(IconButton)(({ theme }) => ({
-    color: '#2C2C2C',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 0,
-    border: '2px solid #2C2C2C',
-    padding: theme.spacing(1.5),
-    margin: theme.spacing(0, 1),
-    '&:hover': {
-        backgroundColor: '#F8F8F8',
-        transform: 'translateY(-2px)',
-        boxShadow: '3px 3px 0px #2C2C2C',
-    },
-}));
-
-const PixelTypography = styled(Typography)(({ theme }) => ({
-    fontFamily: "'Press Start 2P', cursive",
-}));
-
-const StyledMapCard = styled(Card)(({ theme }) => ({
-    borderRadius: 0,
-    border: '4px solid #2C2C2C',
-    boxShadow: '8px 8px 0px rgba(0,0,0,0.3)',
-    overflow: 'hidden',
-}));
-
-const StyledFacilityCard = styled(Card)(({ theme }) => ({
-    borderRadius: 0,
-    border: '4px solid #2C2C2C',
-    boxShadow: '8px 8px 0px rgba(0,0,0,0.3)',
-    backgroundColor: '#E0AC69',
-    padding: theme.spacing(2),
-    textAlign: 'center',
-}));
+import {
+    PixelTypography,
+    StyledContainer,
+    StyledHeaderCard,
+    StyledHeaderContent,
+    StyledSectionCard,
+    StyledSectionHeader,
+    StyledSectionContent,
+    StyledBanner,
+    StyledActionsCard,
+    StyledActionButton,
+    StyledMapCard,
+} from '../../Css/ViewPlace.styles';
 
 function ViewPlace(){
     const { t } = useTranslation();
@@ -264,7 +174,6 @@ function ViewPlace(){
                 <StyledHeaderContent>
                     <PixelTypography 
                         variant="h3" 
-                        component="h1" 
                         sx={{ 
                             fontSize: { xs: '1.2rem', sm: '1.8rem', md: '2.2rem' },
                             color: '#FFFFFF',
@@ -300,9 +209,9 @@ function ViewPlace(){
             </StyledHeaderCard>
             {placeInfo.gallery && placeInfo.gallery.length > 0 && (
                 <StyledBanner
-                    component="img"
                     image={placeInfo.gallery[0].completeurl}
-                    alt={placeInfo.name}
+                    role="img"
+                    aria-label={placeInfo.name}
                 />
             )}
             {/* Address Section */}
