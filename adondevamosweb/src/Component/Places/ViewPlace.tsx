@@ -4,7 +4,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import 
     {
         Box,
-        CircularProgress,
         Alert,
         Stack,
         Tooltip,
@@ -24,6 +23,7 @@ import usePlaceQueryApi from '../../hooks/Places/usePlaceQueryApi';
 import useVoteApi from '../../hooks/Votes/useVoteApi';
 import SnackbarNotification from '../Commons/SnackbarNotification';
 import Comments from '../Commons/Comments';
+import PageDetailSkeleton from '../Commons/PageDetailSkeleton';
 import { useTranslation } from 'react-i18next';
 import {
     PixelTypography,
@@ -38,6 +38,14 @@ import {
     StyledActionButton,
     StyledMapCard,
 } from '../../Css/ViewPlace.styles';
+
+const placeSkeletonSections = [
+    { rows: 1, rowHeight: 40 },
+    { rows: 1, rowHeight: 300 },
+    { rows: 1, rowHeight: 220 },
+    { rows: 2, rowHeight: 56 },
+    { rows: 3, rowHeight: 40 },
+];
 
 function ViewPlace(){
     const { t } = useTranslation();
@@ -142,11 +150,7 @@ function ViewPlace(){
     }, [id, user, isLogged, getPlace]);
 
     if (loading) {
-        return (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-                <CircularProgress />
-            </Box>
-        );
+        return <PageDetailSkeleton sections={placeSkeletonSections} metadataWidths={[180]} />;
     }
     
     if (error) {

@@ -2,6 +2,7 @@ import React from "react";
 import { useState, useEffect } from "react";
 import { useParams } from 'react-router-dom';
 import { useSeoMeta } from '@unhead/react';
+import { useTranslation } from 'react-i18next';
 import { CircularProgress, Box, Typography } from "@mui/material";
 import axios from 'axios';
 
@@ -13,7 +14,8 @@ import CreateUser from "../Component/Users/CreateUser";
 import { useAuth } from "../context/AuthContext";
 import useCatalogues from "../hooks/useCatalogues";
 
-export default function Create() {
+export default function Create({ option }: { option?: string }) {
+    const { t } = useTranslation();
     const [loading, setLoading] = useState(true);
     const { isLogged, loading: authLoading } = useAuth();
     
@@ -21,9 +23,10 @@ export default function Create() {
     const { catalogues, loading: cataloguesLoading } = useCatalogues();
     
     //Module to show the search page
-    const { opt } = useParams();
+    const { opt: routeOption } = useParams();
+    const opt = option ?? routeOption;
 
-    const titleMap: Record<string, string> = { Trip: 'Create Trip', Place: 'Create Place', User: 'Create Account' };
+    const titleMap: Record<string, string> = { Trip: 'Create Trip', Place: 'Create Place', User: t('auth.createAccount') };
     const pageTitle = `${titleMap[opt ?? ''] ?? 'Create'} - AdondeVamos`;
     useSeoMeta({ title: pageTitle, ogTitle: pageTitle });
     const [searchResults, setSearchResults] = useState([]);

@@ -25,6 +25,7 @@ export {
   StyledSectionCard,
   StyledSectionHeader,
   StyledSectionContent,
+  StyledActionsCard,
 } from '../pixel.styles';
 
 export const StyledBanner = styled(CardMedia)(({ theme }) => ({
@@ -37,14 +38,6 @@ export const StyledBanner = styled(CardMedia)(({ theme }) => ({
   [theme.breakpoints.down('sm')]: {
     height: 200,
   },
-}));
-
-export const StyledActionsCard = styled(Card)(({ theme }) => ({
-  borderRadius: 0,
-  border: '4px solid #2C2C2C',
-  boxShadow: '8px 8px 0px rgba(0,0,0,0.3)',
-  backgroundColor: '#52B788',
-  padding: theme.spacing(2),
 }));
 
 export const StyledActionButton = styled(IconButton)(({ theme }) => ({

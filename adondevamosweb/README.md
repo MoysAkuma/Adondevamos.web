@@ -8,6 +8,8 @@ Translation resources are in `src/locales/<language>/translation.json`, grouped 
 
 To add another language, create its `translation.json` file and register it in `src/i18n.ts` under `resources` and `supportedLngs`.
 
+The registration terms and privacy text are stored in `src/Resources/privacyPolicy.json`. They are a draft and must be reviewed and approved before publication. Consent is required in the registration form only; acceptance is not stored by the backend.
+
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
 ## Available Scripts

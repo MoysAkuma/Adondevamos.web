@@ -6,6 +6,7 @@
 
 import { Box, Button, Card, CardContent, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
+import type { SxProps, Theme } from '@mui/material/styles';
 
 // ─── Typography ──────────────────────────────────────────────────────────────
 
@@ -13,6 +14,15 @@ import { styled } from '@mui/material/styles';
 export const PixelTypography = styled(Typography)(() => ({
   fontFamily: "'Press Start 2P', cursive",
 }));
+
+export const fieldLabelSx: SxProps<Theme> = {
+  display: 'block',
+  fontFamily: "'Press Start 2P', cursive",
+  fontSize: '0.7rem',
+  lineHeight: 1.6,
+  color: '#2C2C2C',
+  mb: 1,
+};
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
 
@@ -72,6 +82,14 @@ export const StyledSectionContent = styled(CardContent)(({ theme }) => ({
   '&:last-child': {
     paddingBottom: theme.spacing(2),
   },
+}));
+
+export const StyledActionsCard = styled(Card)(({ theme }) => ({
+  borderRadius: 0,
+  border: '4px solid #2C2C2C',
+  boxShadow: '8px 8px 0px rgba(0,0,0,0.3)',
+  backgroundColor: '#52B788',
+  padding: theme.spacing(2),
 }));
 
 // ─── Content Card ────────────────────────────────────────────────────────────

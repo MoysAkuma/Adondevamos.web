@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import {
     Box,
     FormControl,
-    InputLabel,
     MenuItem,
     Select,
     Typography,
@@ -10,6 +9,7 @@ import {
 } from '@mui/material';
 import { LocationOn } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
+import { fieldLabelSx } from '../../../Css/pixel.styles';
 
 /**
  * UbicationSelector - A reusable component for selecting Country, State, and City
@@ -115,14 +115,13 @@ function UbicationSelector({
                 variant={variant}
                 error={error?.country}
             >
-                <InputLabel id="country-label">{t('common.country')}</InputLabel>
+                <Typography id="country-label" sx={fieldLabelSx}>{t('common.country')}{required && ' *'}</Typography>
                 <Select
                     labelId="country-label"
                     id="countryid"
                     name="countryid"
                     value={selectedValues.countryid || ''}
                     onChange={handleCountryChange}
-                    label={t('common.country')}
                 >
                     <MenuItem value="">
                         <em>{t('common.selectCountry')}</em>
@@ -147,14 +146,13 @@ function UbicationSelector({
                     variant={variant}
                     error={error?.state}
                 >
-                    <InputLabel id="state-label">{t('common.state')}</InputLabel>
+                    <Typography id="state-label" sx={fieldLabelSx}>{t('common.state')}{required && ' *'}</Typography>
                     <Select
                         labelId="state-label"
                         id="stateid"
                         name="stateid"
                         value={selectedValues.stateid || ''}
                         onChange={handleStateChange}
-                        label={t('common.state')}
                     >
                         <MenuItem value="">
                             <em>{t('common.selectState')}</em>
@@ -184,14 +182,13 @@ function UbicationSelector({
                     variant={variant}
                     error={error?.city}
                 >
-                    <InputLabel id="city-label">{t('common.city')}</InputLabel>
+                    <Typography id="city-label" sx={fieldLabelSx}>{t('common.city')}{required && ' *'}</Typography>
                     <Select
                         labelId="city-label"
                         id="cityid"
                         name="cityid"
                         value={selectedValues.cityid || ''}
                         onChange={handleCityChange}
-                        label={t('common.city')}
                     >
                         <MenuItem value="">
                             <em>{t('common.selectCity')}</em>

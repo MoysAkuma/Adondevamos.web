@@ -57,6 +57,7 @@ function AppContent() {
           <Route path="/Locations/:type/:id" element={ <Locations/>}/>
           <Route path="/ManageSite" element={<ProtectedRoute 
           requiredRole="admin"><ManageSite/></ProtectedRoute>}/>
+          <Route path="/Create/User" element={<Create option="User" />} />
           <Route path="/Create/:opt" element={<ProtectedRoute requiredRole="user"><Create /></ProtectedRoute>}/>
           <Route path="/Edit/:opt/:id" element={<ProtectedRoute requiredRole="user"> <Edit /> </ProtectedRoute>}/>
           <Route path="/Search/:opt" element={<Search/>}/>

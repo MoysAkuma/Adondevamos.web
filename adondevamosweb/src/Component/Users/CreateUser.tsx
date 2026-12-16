@@ -4,7 +4,6 @@ import React,
 import axios from 'axios';
 import 
     {
-        Button,
         useMediaQuery,
         useTheme,
         CircularProgress,
@@ -12,91 +11,41 @@ import
         Box,
         Alert,
         Snackbar,
-        Card,
-        CardContent
+        Checkbox,
+        Link
     } from '@mui/material';
-import { styled } from '@mui/material/styles';
 import { Person } from '@mui/icons-material';
 
 import FormUser from "./FormUser";
 import config from "../../Resources/config";
 import useCatalogues from "../../hooks/useCatalogues";
-
-// 8-bit Styled Components
-const StyledContainer = styled(Box)(({ theme }) => ({
-    maxWidth: '600px',
-    margin: '0 auto',
-    padding: theme.spacing(2),
-}));
-
-const StyledHeaderCard = styled(Card)(({ theme }) => ({
-    borderRadius: 0,
-    border: '4px solid #2C2C2C',
-    boxShadow: '8px 8px 0px rgba(0,0,0,0.3)',
-    marginBottom: theme.spacing(3),
-    backgroundColor: '#3D5A80',
-}));
-
-const StyledHeaderContent = styled(CardContent)(({ theme }) => ({
-    backgroundColor: '#3D5A80',
-    color: '#FFFFFF',
-    padding: theme.spacing(3),
-    textAlign: 'center',
-    '&:last-child': {
-        paddingBottom: theme.spacing(3),
-    }
-}));
-
-const StyledFormCard = styled(Card)(({ theme }) => ({
-    borderRadius: 0,
-    border: '4px solid #2C2C2C',
-    boxShadow: '8px 8px 0px rgba(0,0,0,0.3)',
-    backgroundColor: '#E0AC69',
-}));
-
-const StyledFormContent = styled(CardContent)(({ theme }) => ({
-    backgroundColor: '#E0AC69',
-    padding: theme.spacing(3),
-    '&:last-child': {
-        paddingBottom: theme.spacing(3),
-    }
-}));
-
-const PixelTypography = styled(Typography)(({ theme }) => ({
-    fontFamily: "'Press Start 2P', cursive",
-}));
-
-const PixelButton = styled(Button)(({ theme }) => ({
-    fontFamily: "'Press Start 2P', cursive",
-    fontSize: '0.7rem',
-    border: '4px solid #2C2C2C',
-    borderRadius: 0,
-    boxShadow: '6px 6px 0px rgba(0,0,0,0.3)',
-    backgroundColor: '#52B788',
-    color: '#FFFFFF',
-    padding: theme.spacing(1.5, 3),
-    '&:hover': {
-        backgroundColor: '#45a076',
-        boxShadow: '4px 4px 0px rgba(0,0,0,0.3)',
-        transform: 'translate(2px, 2px)'
-    },
-    '&:disabled': {
-        backgroundColor: '#CCCCCC',
-        color: '#888888',
-        border: '4px solid #999999'
-    },
-    transition: 'all 0.1s ease'
-}));
-
-const StyledAlert = styled(Alert)(({ theme }) => ({
-    fontFamily: "'Press Start 2P', cursive",
-    fontSize: '0.6rem',
-    border: '3px solid #2C2C2C',
-    borderRadius: 0,
-    boxShadow: '4px 4px 0px rgba(0,0,0,0.3)',
-}));
+import { Trans, useTranslation } from 'react-i18next';
+import TermsModal from '../Commons/TermsModal';
+import privacyPolicy from '../../Resources/privacyPolicy.json';
+import {
+    StyledContainer,
+    StyledHeaderCard,
+    StyledHeaderContent,
+    StyledFormCard,
+    StyledFormContent,
+    PixelTypography,
+    PixelButton,
+    StyledAlert,
+    loadingContainerSx,
+    loadingSpinnerSx,
+    titleSx,
+    subtitleSx,
+    formSx,
+    consentRowSx,
+    consentTextSx,
+    policyNoticeSx,
+    policySectionSx,
+    notificationSx,
+} from '../../Css/CreateUser.styles';
 
 function CreateUser(){
+    const { t, i18n } = useTranslation();
+    const policy = i18n.resolvedLanguage?.startsWith('es') ? privacyPolicy.es : privacyPolicy.en;
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
     const [loading, setLoading] = useState(true);
@@ -161,67 +110,74 @@ function CreateUser(){
     
     // UI state
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [submitError, setSubmitError] = useState('');
+    const [submitError, setSubmitError] = useState<{ key: string } | { message: string } | null>(null);
     const [submitSuccess, setSubmitSuccess] = useState(false);
+    const [consent, setConsent] = useState(false);
+    const [termsOpen, setTermsOpen] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setIsSubmitting(true);
-        setSubmitError('');
+        setSubmitError(null);
         setSubmitSuccess(false);
         try {
 
+        if (!consent) {
+            setSubmitError({ key: 'users.consentRequired' });
+            return;
+        }
+
         // Validate for field Name
         if (!formCreateUser.name.trim()) {
-            setSubmitError('User name is required');
+            setSubmitError({ key: 'users.nameRequired' });
             return;
         }
 
         // Validate for field Last Name
         if (!formCreateUser.lastname.trim()) {
-            setSubmitError('User Last name is required');
+            setSubmitError({ key: 'users.lastNameRequired' });
             return;
         
         }
         
         // Validate for field Tag
         if (!formCreateUser.tag.trim()) {
-            setSubmitError('tag is required');
+            setSubmitError({ key: 'users.tagRequired' });
             return;
         }
 
         // Validate for field Password
         if (!formCreateUser.password.trim()) {
-            setSubmitError('password is required');
+            setSubmitError({ key: 'auth.passwordRequired' });
             return;
         }
 
         if (formCreateUser.password.trim() !== confirmPassword) {
-            setSubmitError('confirm password required');
+            setSubmitError({ key: 'users.passwordsDoNotMatch' });
             return;
         }
 
         // Validate for field Email
         if (!formCreateUser.email.trim()) {
-            setSubmitError('email is required');
+            setSubmitError({ key: 'users.emailRequired' });
             return;
         }
 
         // Validate for field Country
         if (!formCreateUser.countryid) {
-            setSubmitError('CountryID is required');
+            setSubmitError({ key: 'users.countryRequired' });
             return;
         }
 
         // Validate for field State
         if (!formCreateUser.stateid) {
-            setSubmitError('StateID is required');
+            setSubmitError({ key: 'users.stateRequired' });
             return;
         }
 
         // Validate for field City
         if (!formCreateUser.cityid) {
-            setSubmitError('cityID is required');
+            setSubmitError({ key: 'users.cityRequired' });
             return;
         }
         
@@ -246,7 +202,7 @@ function CreateUser(){
 
         //handle response
         if (response.status !== 201) {
-            setSubmitError('Failed to create user. Please try again.');
+            setSubmitError({ key: 'users.createFailed' });
             return;
         } else {
             setSubmitSuccess(true);
@@ -255,7 +211,17 @@ function CreateUser(){
         resetForm();
         
         } catch (error) {
-            setSubmitError(error.response?.data?.message || error.message);
+            const responseMessage = axios.isAxiosError(error) ? error.response?.data?.message : undefined;
+            const message = typeof responseMessage === 'string' && responseMessage
+                ? responseMessage
+                : error instanceof Error ? error.message : '';
+            if (message === 'Email already exists') {
+                setSubmitError({ key: 'users.emailTaken' });
+            } else if (message === 'Tag already exists') {
+                setSubmitError({ key: 'users.tagTaken' });
+            } else {
+                setSubmitError(message ? { message } : { key: 'users.createFailed' });
+            }
             console.error('Error creating user:', error);
         } finally {
             setIsSubmitting(false);
@@ -281,6 +247,7 @@ function CreateUser(){
             cityid: 0
         });
         setConfirmPassword('');
+        setConsent(false);
     };
 
     const { catalogues, loading: cataloguesLoading } = useCatalogues();
@@ -294,8 +261,8 @@ function CreateUser(){
 
     if (loading) {
         return (
-            <StyledContainer sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
-                <CircularProgress sx={{ color: '#52B788' }} />
+            <StyledContainer sx={loadingContainerSx}>
+                <CircularProgress sx={loadingSpinnerSx} />
             </StyledContainer>
         );
     }
@@ -307,24 +274,15 @@ function CreateUser(){
                 <StyledHeaderContent>
                     <PixelTypography 
                         variant="h4" 
-                        sx={{
-                            fontSize: { xs: '1.2rem', sm: '1.5rem' },
-                            color: '#FFFFFF',
-                            lineHeight: 1.6
-                        }}
+                        sx={titleSx}
                     >
-                        Create Account
+                        {t('auth.createAccount')}
                     </PixelTypography>
                     <PixelTypography 
                         variant="body2" 
-                        sx={{
-                            fontSize: { xs: '0.5rem', sm: '0.6rem' },
-                            color: '#E0E0E0',
-                            mt: 2,
-                            lineHeight: 1.8
-                        }}
+                        sx={subtitleSx}
                     >
-                        Join our community!
+                        {t('users.joinCommunity')}
                     </PixelTypography>
                 </StyledHeaderContent>
             </StyledHeaderCard>
@@ -336,11 +294,7 @@ function CreateUser(){
                         component="form"
                         onSubmit={handleSubmit}
                         autoComplete="off"
-                        sx={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: 3
-                        }}
+                        sx={formSx}
                     >
                         <FormUser
                             formUser={formCreateUser}
@@ -354,31 +308,62 @@ function CreateUser(){
                             size={isMobile ? 'small' : 'medium'}
                         />
 
+                        <Box sx={consentRowSx}>
+                            <Checkbox
+                                id="privacy-consent"
+                                checked={consent}
+                                onChange={(event) => setConsent(event.target.checked)}
+                                required
+                                slotProps={{ input: { 'aria-labelledby': 'privacy-consent-text' } }}
+                            />
+                            <Typography id="privacy-consent-text" component="span" sx={consentTextSx}>
+                                <Trans
+                                    i18nKey="users.consentText"
+                                    components={{
+                                        label: <label htmlFor="privacy-consent" />,
+                                        terms: <Link component="button" type="button" onClick={() => setTermsOpen(true)} />,
+                                    }}
+                                />
+                            </Typography>
+                        </Box>
+
                         <PixelButton 
                             type="submit" 
                             disabled={isSubmitting}
                             fullWidth
                             startIcon={<Person/>}
                         >
-                            {isSubmitting ? 'Creating...' : 'Create Account'}
+                            {isSubmitting ? t('users.creatingAccount') : t('auth.createAccount')}
                         </PixelButton>
                     </Box>
                 </StyledFormContent>
             </StyledFormCard>
 
+            <TermsModal open={termsOpen} onClose={() => setTermsOpen(false)} title={policy.title}>
+                <Alert severity="warning" sx={policyNoticeSx}>{policy.notice}</Alert>
+                {policy.sections.map((section) => (
+                    <Box key={section.title} sx={policySectionSx}>
+                        <Typography variant="h6" gutterBottom>{section.title}</Typography>
+                        <Typography>{section.body}</Typography>
+                    </Box>
+                ))}
+            </TermsModal>
+
             {/* Error Snackbar */}
             <Snackbar
                 open={!!submitError}
                 autoHideDuration={6000}
-                onClose={() => setSubmitError('')}
+                onClose={() => setSubmitError(null)}
                 anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
             >
                 <StyledAlert 
-                    onClose={() => setSubmitError('')} 
+                    onClose={() => setSubmitError(null)}
                     severity="error" 
-                    sx={{ width: '100%' }}
+                    sx={notificationSx}
                 >
-                    {submitError}
+                    {submitError && ('key' in submitError
+                        ? t(submitError.key)
+                        : t('users.createErrorWithMessage', { message: submitError.message }))}
                 </StyledAlert>
             </Snackbar>
 
@@ -392,9 +377,9 @@ function CreateUser(){
                 <StyledAlert 
                     onClose={() => setSubmitSuccess(false)} 
                     severity="success" 
-                    sx={{ width: '100%' }}
+                    sx={notificationSx}
                 >
-                    User created successfully!
+                    {t('users.createSuccess')}
                 </StyledAlert>
             </Snackbar>
         </StyledContainer>

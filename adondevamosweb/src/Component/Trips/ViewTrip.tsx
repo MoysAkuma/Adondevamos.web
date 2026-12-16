@@ -16,8 +16,7 @@ import
         DialogTitle,
         DialogContent,
         DialogActions,
-        Button,
-        Skeleton
+        Button
     } from '@mui/material'; 
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +35,7 @@ import Itinerary from "./Itinerary/Itinerary";
 import ItineraryMap from "./ItineraryMap";
 import SnackbarNotification from '../Commons/SnackbarNotification';
 import Comments from '../Commons/Comments';
+import PageDetailSkeleton from '../Commons/PageDetailSkeleton';
 import SearchPlaces from './SearchPlaces';
 import useTripDetailsApi from '../../hooks/Trips/useTripDetailsApi';
 import ViewMemberList from '../View/ViewMemberList';
@@ -69,67 +69,15 @@ import {
     pendingPlacesListSx,
 } from '../../Css/Trips/trips.styles';
 
-function TripSectionSkeleton({ rows = 2, rowHeight = 40 }: { rows?: number; rowHeight?: number }) {
-    return (
-        <StyledSectionCard>
-            <StyledSectionHeader>
-                <Skeleton variant="text" width="35%" height={32} />
-            </StyledSectionHeader>
-            <StyledSectionContent>
-                <Stack spacing={1}>
-                    {Array.from({ length: rows }, (_, index) => (
-                        <Skeleton key={index} variant="rounded" height={rowHeight} />
-                    ))}
-                </Stack>
-            </StyledSectionContent>
-        </StyledSectionCard>
-    );
-}
-
-function ViewTripSkeleton() {
-    return (
-        <StyledContainer aria-busy="true">
-            <StyledHeaderCard>
-                <StyledHeaderContent>
-                    <Skeleton variant="text" width="70%" height={56} sx={{ mx: 'auto', mb: 1 }} />
-                    <Skeleton variant="text" width="90%" height={24} sx={{ mx: 'auto' }} />
-                    <Skeleton variant="text" width="65%" height={24} sx={{ mx: 'auto', mb: 2 }} />
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="center" alignItems="center">
-                        <Skeleton variant="text" width={140} height={24} />
-                        <Skeleton variant="text" width={180} height={24} />
-                    </Stack>
-                </StyledHeaderContent>
-            </StyledHeaderCard>
-
-            <Box
-                sx={{
-                    height: { xs: 200, sm: 300 },
-                    border: '4px solid #2C2C2C',
-                    boxShadow: '8px 8px 0px rgba(0,0,0,0.3)',
-                    mb: 3,
-                }}
-            >
-                <Skeleton variant="rectangular" width="100%" height="100%" />
-            </Box>
-
-            <TripSectionSkeleton rows={2} rowHeight={48} />
-            <TripSectionSkeleton rows={3} rowHeight={80} />
-            <TripSectionSkeleton rows={1} rowHeight={260} />
-            <TripSectionSkeleton rows={2} rowHeight={56} />
-            <TripSectionSkeleton rows={3} rowHeight={40} />
-            <TripSectionSkeleton rows={1} rowHeight={220} />
-            <TripSectionSkeleton rows={3} rowHeight={40} />
-
-            <StyledActionsCard>
-                <Box sx={actionsRowSx}>
-                    {[0, 1, 2].map((item) => (
-                        <Skeleton key={item} variant="rounded" width={48} height={48} />
-                    ))}
-                </Box>
-            </StyledActionsCard>
-        </StyledContainer>
-    );
-}
+const tripSkeletonSections = [
+    { rows: 2, rowHeight: 48 },
+    { rows: 3, rowHeight: 80 },
+    { rows: 1, rowHeight: 260 },
+    { rows: 2, rowHeight: 56 },
+    { rows: 3, rowHeight: 40 },
+    { rows: 1, rowHeight: 220 },
+    { rows: 3, rowHeight: 40 },
+];
 
 function ViewTrip(){
     type CountryVisitStat = {
@@ -376,7 +324,7 @@ function ViewTrip(){
     
 
     if (loadingPage) {
-        return <ViewTripSkeleton />;
+        return <PageDetailSkeleton sections={tripSkeletonSections} metadataWidths={[140, 180]} />;
     }
     
     if (notFound) {

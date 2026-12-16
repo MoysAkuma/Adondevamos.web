@@ -8,12 +8,14 @@ import {
     useTheme,
     Box
 } from '@mui/material';
+import type { TextFieldProps } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 
 import UbicationSelector from "../Commons/Ubication/UbicationSelector";
 import config from "../../Resources/config";
 import utils from "../../Resources/utils";
+import { fieldLabelSx } from '../../Css/pixel.styles';
 
 // 8-bit Styled Components
 const PixelTypography = styled(Typography)(({ theme }) => ({
@@ -42,13 +44,6 @@ const StyledTextField = styled(TextField)(({ theme }) => ({
             borderWidth: 3,
         }
     },
-    '& .MuiInputLabel-root': {
-        fontFamily: "'Press Start 2P', cursive",
-        fontSize: '0.7rem',
-        '&.Mui-focused': {
-            color: '#52B788',
-        }
-    },
     '& .MuiFormHelperText-root': {
         fontFamily: "'Courier New', monospace",
         fontSize: '0.7rem',
@@ -68,6 +63,17 @@ const SectionDivider = styled(Box)(({ theme }) => ({
     borderBottom: '3px solid #2C2C2C',
     margin: `${theme.spacing(3)} 0`,
 }));
+
+function UserTextField({ label, id, required, ...props }: TextFieldProps) {
+    return (
+        <Box>
+            <Typography component="label" htmlFor={id} sx={fieldLabelSx}>
+                {label}{required && ' *'}
+            </Typography>
+            <StyledTextField {...props} id={id} required={required} />
+        </Box>
+    );
+}
 
 const FormUser = ({
     formUser,
@@ -181,7 +187,7 @@ const FormUser = ({
                 </> 
             :
             <>
-                <StyledTextField
+                <UserTextField
                     id="tag"
                     name="tag"
                     label={t('users.tag')}
@@ -210,7 +216,7 @@ const FormUser = ({
                         )
                     : null
                 }
-                <StyledTextField
+                <UserTextField
                     id="email"
                     name="email"
                     label={t('users.email')}
@@ -252,7 +258,7 @@ const FormUser = ({
                     {t('users.security')}
                 </PixelTypography>
 
-                <StyledTextField
+                <UserTextField
                     type="password"
                     id="password"
                     name="password"
@@ -264,10 +270,10 @@ const FormUser = ({
                     value={formUser.password}
                     fullWidth
                     required
-                    error={passwordWasVerify === false && confirmPassword && confirmPassword.length > 0}
+                    error={passwordWasVerify === false && Boolean(confirmPassword) && confirmPassword.length > 0}
                 />
 
-                <StyledTextField
+                <UserTextField
                     type="password"
                     id="confirmpassword"
                     name="confirmpassword"
@@ -280,7 +286,7 @@ const FormUser = ({
                     onChange={onConfirmPasswordChange}
                     fullWidth
                     required
-                    error={passwordWasVerify === false && confirmPassword && confirmPassword.length > 0}
+                    error={passwordWasVerify === false && Boolean(confirmPassword) && confirmPassword.length > 0}
                 />
                 {
                     passwordWasVerify ? (
@@ -312,7 +318,7 @@ const FormUser = ({
                 {t('users.yourName')}
             </PixelTypography>
             
-            <StyledTextField
+            <UserTextField
                 id="name"
                 name="name"
                 label={t('users.name')}
@@ -325,7 +331,7 @@ const FormUser = ({
                 required
             />
 
-            <StyledTextField
+            <UserTextField
                 id="secondname"
                 name="secondname"
                 label={t('users.secondName')}
@@ -337,7 +343,7 @@ const FormUser = ({
                 fullWidth
             />
 
-            <StyledTextField
+            <UserTextField
                 required
                 id="lastname"
                 name="lastname"
@@ -350,7 +356,7 @@ const FormUser = ({
                 fullWidth
             />
 
-            <StyledTextField
+            <UserTextField
                 fullWidth
                 name="description"
                 id="description"

@@ -305,7 +305,7 @@ function Login(){
                                     variant="contained"
                                     size="large"
                                     startIcon={<PersonAdd />}
-                                    href="/Create/User"
+                                    onClick={() => navigate('/Create/User')}
                                     sx={{
                                         fontSize: { xs: '0.6rem', sm: '0.7rem' },
                                         py: 1.5,

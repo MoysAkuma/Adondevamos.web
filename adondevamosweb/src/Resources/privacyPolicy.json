@@ -1,0 +1,30 @@
+{
+  "en": {
+    "title": "Service terms and privacy",
+    "notice": "Draft for review. These terms and privacy information must be reviewed and approved before publication.",
+    "sections": [
+      {
+        "title": "Account information",
+        "body": "The registration form requests your name, username, email address, password, and country, state, and city. You may also provide a second name and description. This information is sent to the service to create your account."
+      },
+      {
+        "title": "Using the service",
+        "body": "The service allows users to create trips and places, vote, and post comments. Your email address may be used for account confirmation and password recovery."
+      }
+    ]
+  },
+  "es": {
+    "title": "Términos del servicio y privacidad",
+    "notice": "Acepte los términos y la política de privacidad.",
+    "sections": [
+      {
+        "title": "Información de la cuenta",
+        "body": "El formulario de registro solicita tu nombre, nombre de usuario, correo electrónico, contraseña y país, estado y ciudad. También puedes proporcionar un segundo nombre y una descripción. Esta información se envía al servicio para crear tu cuenta."
+      },
+      {
+        "title": "Uso del servicio",
+        "body": "El servicio permite a los usuarios crear viajes y lugares, votar y publicar comentarios. Tu correo electrónico puede utilizarse para confirmar la cuenta y recuperar la contraseña."
+      }
+    ]
+  }
+}
