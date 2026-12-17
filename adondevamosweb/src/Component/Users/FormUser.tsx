@@ -1,68 +1,26 @@
 import React, { useState, useEffect, useRef } from "react";
 import axios from 'axios';
 import {
-    TextField,
     Typography,
-    Alert,
     useMediaQuery,
     useTheme,
     Box
 } from '@mui/material';
 import type { TextFieldProps } from '@mui/material';
-import { styled } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 
 import UbicationSelector from "../Commons/Ubication/UbicationSelector";
 import config from "../../Resources/config";
 import utils from "../../Resources/utils";
 import { fieldLabelSx } from '../../Css/pixel.styles';
-
-// 8-bit Styled Components
-const PixelTypography = styled(Typography)(({ theme }) => ({
-    fontFamily: "'Press Start 2P', cursive",
-}));
-
-const StyledTextField = styled(TextField)(({ theme }) => ({
-    '& .MuiOutlinedInput-root': {
-        borderRadius: 0,
-        backgroundColor: '#FFFFFF',
-        fontFamily: "'Courier New', monospace",
-        '& fieldset': {
-            borderColor: '#2C2C2C',
-            borderWidth: 3,
-        },
-        '&:hover fieldset': {
-            borderColor: '#52B788',
-            borderWidth: 3,
-        },
-        '&.Mui-focused fieldset': {
-            borderColor: '#52B788',
-            borderWidth: 4,
-        },
-        '&.Mui-error fieldset': {
-            borderColor: '#d32f2f',
-            borderWidth: 3,
-        }
-    },
-    '& .MuiFormHelperText-root': {
-        fontFamily: "'Courier New', monospace",
-        fontSize: '0.7rem',
-    }
-}));
-
-const StyledAlert = styled(Alert)(({ theme }) => ({
-    fontFamily: "'Press Start 2P', cursive",
-    fontSize: '0.6rem',
-    border: '3px solid #2C2C2C',
-    borderRadius: 0,
-    boxShadow: '4px 4px 0px rgba(0,0,0,0.3)',
-    lineHeight: 1.8,
-}));
-
-const SectionDivider = styled(Box)(({ theme }) => ({
-    borderBottom: '3px solid #2C2C2C',
-    margin: `${theme.spacing(3)} 0`,
-}));
+import {
+    PixelTypography,
+    StyledAlert,
+    UserSectionDivider as SectionDivider,
+    UserStyledTextField as StyledTextField,
+    formSectionTitleSx,
+    userFormFieldsSx,
+} from '../../Css/CreateUser.styles';
 
 function UserTextField({ label, id, required, ...props }: TextFieldProps) {
     return (
@@ -148,16 +106,10 @@ const FormUser = ({
     };
 
     return (
-        <>
+        <Box sx={userFormFieldsSx}>
             <PixelTypography 
                 variant="h6" 
-                sx={{ 
-                    fontSize: { xs: '0.7rem', sm: '0.8rem' },
-                    color: '#2C2C2C',
-                    mb: 2,
-                    textAlign: 'center',
-                    lineHeight: 1.6
-                }}
+                sx={formSectionTitleSx}
             >
                 {t('users.uniqueAsYou')}
             </PixelTypography>
@@ -247,13 +199,7 @@ const FormUser = ({
                 
                 <PixelTypography 
                     variant="h6" 
-                    sx={{ 
-                        fontSize: { xs: '0.7rem', sm: '0.8rem' },
-                        color: '#2C2C2C',
-                        mb: 2,
-                        textAlign: 'center',
-                        lineHeight: 1.6
-                    }}
+                    sx={formSectionTitleSx}
                 >
                     {t('users.security')}
                 </PixelTypography>
@@ -307,13 +253,7 @@ const FormUser = ({
 
             <PixelTypography 
                 variant="h6" 
-                sx={{ 
-                    fontSize: { xs: '0.7rem', sm: '0.8rem' },
-                    color: '#2C2C2C',
-                    mb: 2,
-                    textAlign: 'center',
-                    lineHeight: 1.6
-                }}
+                sx={formSectionTitleSx}
             >
                 {t('users.yourName')}
             </PixelTypography>
@@ -374,13 +314,7 @@ const FormUser = ({
 
             <PixelTypography 
                 variant="h6" 
-                sx={{ 
-                    fontSize: { xs: '0.7rem', sm: '0.8rem' },
-                    color: '#2C2C2C',
-                    mb: 2,
-                    textAlign: 'center',
-                    lineHeight: 1.6
-                }}
+                sx={formSectionTitleSx}
             >
                 {t('common.location')}
             </PixelTypography>
@@ -395,7 +329,7 @@ const FormUser = ({
                 variant="outlined"
                 showIcon={true}
             />
-        </>
+        </Box>
     );
 };
 

@@ -1,4 +1,4 @@
-import { Alert, Button } from '@mui/material';
+import { Alert, Box, Button, TextField } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import type { SxProps, Theme } from '@mui/material/styles';
 import {
@@ -51,7 +51,55 @@ export const StyledAlert = styled(Alert)({
   border: '3px solid #2C2C2C',
   borderRadius: 0,
   boxShadow: '4px 4px 0px rgba(0,0,0,0.3)',
+  lineHeight: 1.8,
 });
+
+export const UserStyledTextField = styled(TextField)(() => ({
+  '& .MuiOutlinedInput-root': {
+    borderRadius: 0,
+    backgroundColor: '#FFFFFF',
+    fontFamily: "'Courier New', monospace",
+    '& fieldset': {
+      borderColor: '#2C2C2C',
+      borderWidth: 3,
+    },
+    '&:hover fieldset': {
+      borderColor: '#52B788',
+      borderWidth: 3,
+    },
+    '&.Mui-focused fieldset': {
+      borderColor: '#52B788',
+      borderWidth: 4,
+    },
+    '&.Mui-error fieldset': {
+      borderColor: '#d32f2f',
+      borderWidth: 3,
+    },
+  },
+  '& .MuiFormHelperText-root': {
+    fontFamily: "'Courier New', monospace",
+    fontSize: '0.7rem',
+  },
+}));
+
+export const UserSectionDivider = styled(Box)(({ theme }) => ({
+  borderBottom: '3px solid #2C2C2C',
+  margin: `${theme.spacing(3)} 0`,
+}));
+
+export const userFormFieldsSx: SxProps<Theme> = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 2,
+};
+
+export const formSectionTitleSx: SxProps<Theme> = {
+  fontSize: { xs: '0.7rem', sm: '0.8rem' },
+  color: '#2C2C2C',
+  mb: 2,
+  textAlign: 'center',
+  lineHeight: 1.6,
+};
 
 export const loadingContainerSx: SxProps<Theme> = {
   display: 'flex',
